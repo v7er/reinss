@@ -17,10 +17,14 @@
     "lint": "biome check .",
     "reinss": "node apps/cli/dist/main.js",
     "reinss:npx": "npx --yes --package ./apps/cli reinss",
-    "bump": "pnpm -r --filter '!@reinss/desktop' --filter '!@reinss/ui' exec npm version patch --no-git-tag-version",
-    "publish:all": "pnpm -r publish --access public",
-    "release": "pnpm run bump && pnpm run publish:all",
-    "release:dry": "pnpm -r publish --access public --dry-run"
+    "release:plan": "node scripts/release.mjs plan",
+    "bump": "node scripts/release.mjs bump",
+    "bump:minor": "node scripts/release.mjs bump minor",
+    "bump:major": "node scripts/release.mjs bump major",
+    "publish:all": "node scripts/release.mjs publish",
+    "publish:dry": "node scripts/release.mjs publish --dry-run",
+    "release": "node scripts/release.mjs bump && node scripts/release.mjs publish --allow-dirty",
+    "release:dry": "node scripts/release.mjs publish --dry-run"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.8",

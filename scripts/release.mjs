@@ -13,7 +13,9 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const root = resolve(
+  process.env.REINS_RELEASE_ROOT ?? resolve(dirname(fileURLToPath(import.meta.url)), ".."),
+);
 const registry = "https://registry.npmjs.org";
 
 function run(command, args, options = {}) {
@@ -124,7 +126,12 @@ function plan() {
 }
 
 function bump(kind, options) {
+  if (!options.dryRun && !gitClean() && !options.allowDirty) {
+    console.error("Working tree is not clean. Commit or stash first, or pass --allow-dirty.");
+    process.exit(2);
+  }
   const packages = discover();
+  const changedFiles = [];
   let changed = 0;
   for (const pkg of packages) {
     const file = join(pkg.dir, "package.json");
@@ -134,6 +141,7 @@ function bump(kind, options) {
     if (!options.dryRun) {
       json.version = next;
       writeJson(file, json);
+      changedFiles.push(file.replace(`${root}/`, ""));
     }
     changed += 1;
   }
@@ -146,8 +154,8 @@ function bump(kind, options) {
     return;
   }
   console.log("\nBumped. Next: review, commit, then publish:");
-  console.log("  git add packages/*/package.json apps/cli/package.json");
-  console.log('  git commit -m "release: v<version>"');
+  console.log(`  git add ${changedFiles.join(" ")}`);
+  console.log(`  git commit -m "release: v${nextVersion(packages[0]?.version ?? "0.0.0", kind)}"`);
   console.log("  pnpm publish:all");
 }
 

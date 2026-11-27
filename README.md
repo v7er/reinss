@@ -191,16 +191,31 @@ In the desktop app, the gear button opens Settings. The AI section probes Ollama
 
 Nodes are markdown plus YAML frontmatter under `.reins/knowledge/`. The directory is the component. `_` files are guidance. `template.md` declares layers and ships as four built-in presets: `default`, `minimal`, `c4`, `domain`. The index is a disposable cache and never calls a model. AI drafting is the one opt-in network path: `knowledge init --ai` requires `llm.enabled`, `llm.model`, and `REINS_LLM_API_KEY`, previews the prompt, and writes only proposed nodes.
 
-Publish the three public packages (`@reinss/core`, `@reinss/node`, `@reinss/cli`):
+Publish the three public packages (`@reinss/core`, `@reinss/node`, `@reinss/cli`). Private packages (`@reinss/ui`, the desktop app) are skipped by the script.
 
 ```bash
-pnpm release:dry   # dry run, no changes
-pnpm bump          # patch-bump the public packages
-pnpm publish:all   # publish to npm
-pnpm release       # bump then publish
+pnpm release:plan   # show public packages, versions, publish order
+pnpm bump           # patch-bump the public packages
+pnpm bump:minor     # or minor / major
+pnpm publish:dry    # pnpm publish --dry-run per package, no auth needed
+pnpm publish:all    # real publish, requires npm login and a clean tree
 ```
 
-Log in to npm first with `npm login`. `@reinss/cli` is the CLI package. `@reinss/core` and `@reinss/node` are its dependencies. `@reinss/ui` and the desktop app stay private for now.
+The explicit sequence:
+
+```bash
+npm login
+pnpm release:plan
+pnpm bump
+git add packages/*/package.json apps/cli/package.json
+git commit -m "release: v0.2.0"
+pnpm publish:dry
+pnpm publish:all
+```
+
+`publish:all` checks `npm whoami`, refuses a dirty tree, builds core, then node, then cli, and publishes each with `--access public --no-git-checks`. It does not create a git tag or commit. `pnpm release` bumps then publishes with `--allow-dirty` in one shot; prefer the explicit sequence.
+
+`@reinss/cli` is the CLI package. `@reinss/core` and `@reinss/node` are its dependencies. `@reinss/ui` and the desktop app stay private.
 
 Desktop: open a repository, then press `Cmd+K` (or `Ctrl+K`). There is no top bar. The Mantine Spotlight palette is the only navigation. Recent tools are saved locally. The center area shows one of three tools at a time: Git, Surfaces, or Knowledge.
 
