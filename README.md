@@ -175,7 +175,8 @@ Knowledge commands:
 reinss knowledge init --list-templates         # default, minimal, c4, domain
 reinss knowledge init --template c4            # write the template and layer directories
 reinss knowledge init --from-code --dry-run    # propose a component tree from the Trail graph
-reinss knowledge init --from-code --ai --write # let the configured model draft nodes from code and specs
+reinss knowledge init --from-code --ai --write # one model call: draft nodes from code and specs
+reinss knowledge agent --write --max-nodes 12 # business loop: seed, domains, full node bodies
 reinss knowledge new --title "Refund policy" --type spec --component components/billing
 reinss knowledge get components/billing/refund-policy
 reinss knowledge context src/billing --json
@@ -184,12 +185,15 @@ reinss knowledge check
 reinss knowledge coverage
 reinss knowledge migrate --map specs=components/product --dry-run
 reinss knowledge comment components/billing/refund-policy --body "Reviewed with finance"
+reinss knowledge clean --rejected --deprecated   # preview temp files, empty dirs, dead nodes
+reinss knowledge clean --write                  # delete cache, temp files, empty dirs
+reinss knowledge clean --all --write            # remove every node and guidance file, keep template.md
 reinss studio
 ```
 
-In the desktop app, the gear button opens Settings. The AI section probes Ollama, LM Studio, llama.cpp, vLLM, and text-generation-webui on loopback, lists their models, and saves the choice to `.reins/config.json`. Knowledge > Studio has an Initialize button that picks a template and can scan code or draft with the configured model.
+In the desktop app, `Cmd+K` also exposes **Clean knowledge**: it previews temp files, cache, empty folders, and optionally rejected or deprecated nodes, then deletes only what you confirm. The gear button opens Settings. The AI section lists DeepSeek, Gemini, Grok, Claude, and OpenAI with their key state, probes Ollama, LM Studio, llama.cpp, vLLM, and text-generation-webui on loopback, and saves the choice to `~/.reins/config.json` for every repository. Keys come from the environment only. Knowledge > Studio offers an IDE-style folder tree, a recursive directory Graph view, and a markdown Preview/Edit toggle, and has an Initialize button that picks a built-in or custom template and runs the business agent loop.
 
-Nodes are markdown plus YAML frontmatter under `.reins/knowledge/`. The directory is the component. `_` files are guidance. `template.md` declares layers and ships as four built-in presets: `default`, `minimal`, `c4`, `domain`. The index is a disposable cache and never calls a model. AI drafting is the one opt-in network path: `knowledge init --ai` requires `llm.enabled`, `llm.model`, and `REINS_LLM_API_KEY`, previews the prompt, and writes only proposed nodes.
+Nodes are markdown plus YAML frontmatter under `.reins/knowledge/`. The directory is the component. `_` files are guidance. `template.md` declares layers and ships as four built-in presets: `default`, `minimal`, `c4`, `domain`. The index is a disposable cache and never calls a model. AI is opt-in: `knowledge init --ai` and `knowledge agent` require `llm.enabled`, `llm.model`, and a provider key, preview their work, and write only proposed nodes. The desktop Initialize dialog offers only the business agent loop.
 
 Publish the three public packages (`@reinss/core`, `@reinss/node`, `@reinss/cli`). Private packages (`@reinss/ui`, the desktop app) are skipped by the script.
 
@@ -219,7 +223,9 @@ pnpm publish:all
 
 Desktop: open a repository, then press `Cmd+K` (or `Ctrl+K`). There is no top bar. The Mantine Spotlight palette is the only navigation. Recent tools are saved locally. The center area shows one of three tools at a time: Git, Surfaces, or Knowledge.
 
-The Tauri shell spawns `apps/cli/dist/serve.js` as its sidecar. `pnpm dev` builds it first. If you run the Tauri binary directly, run `pnpm --filter @reinss/cli build` once. Override the path with `REINS_SERVE_SCRIPT=/absolute/path/to/serve.js`.
+The Tauri shell spawns `apps/cli/dist/serve.js` as its sidecar with Node 22 or newer. `pnpm dev` builds the sidecar first. If you run the Tauri binary directly, run `pnpm --filter @reinss/cli build` once. Override the script path with `REINS_SERVE_SCRIPT=/absolute/path/to/serve.js`.
+
+The shell finds Node through `PATH`, Homebrew, Volta, nvm, fnm, mise, nodenv, and asdf. If Node lives somewhere else, set `REINS_NODE_BIN=/absolute/path/to/node` before launching. A missing or old Node now reports the path it tried instead of a bare spawn error.
 
 Embed:
 

@@ -56,16 +56,133 @@ fn serve_script() -> Result<PathBuf, String> {
     ))
 }
 
+fn push_versioned(candidates: &mut Vec<PathBuf>, base: &std::path::Path, suffix: &str) {
+    let Ok(entries) = std::fs::read_dir(base) else {
+        return;
+    };
+    let mut found: Vec<PathBuf> = entries
+        .filter_map(Result::ok)
+        .map(|entry| entry.path().join(suffix))
+        .filter(|path| path.is_file())
+        .collect();
+    found.sort();
+    if let Some(last) = found.pop() {
+        candidates.push(last);
+    }
+}
+
+fn node_binary_name() -> &'static str {
+    if cfg!(windows) {
+        "node.exe"
+    } else {
+        "node"
+    }
+}
+
+fn node_major(binary: &std::path::Path) -> Option<u32> {
+    let output = std::process::Command::new(binary)
+        .arg("--version")
+        .output()
+        .ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    let version = String::from_utf8_lossy(&output.stdout);
+    version
+        .trim()
+        .trim_start_matches('v')
+        .split('.')
+        .next()?
+        .parse()
+        .ok()
+}
+
+/// The desktop launches from Finder, so PATH may not contain the version
+/// manager that owns `node`. Look in the usual places before giving up.
+fn resolve_node_binary() -> Result<PathBuf, String> {
+    if let Ok(raw) = std::env::var("REINS_NODE_BIN") {
+        let path = PathBuf::from(&raw);
+        if path.is_file() {
+            return Ok(path);
+        }
+        return Err(format!(
+            "REINS_NODE_BIN points to a missing file: {raw}. Set it to the absolute path of the node binary."
+        ));
+    }
+
+    if let Some(paths) = std::env::var_os("PATH") {
+        for directory in std::env::split_paths(&paths) {
+            let candidate = directory.join(node_binary_name());
+            if candidate.is_file() {
+                return Ok(candidate);
+            }
+        }
+    }
+
+    let mut candidates: Vec<PathBuf> = vec![
+        PathBuf::from("/opt/homebrew/bin/node"),
+        PathBuf::from("/usr/local/bin/node"),
+        PathBuf::from("/usr/bin/node"),
+    ];
+    if let Some(home) = std::env::var_os("HOME") {
+        let home = PathBuf::from(home);
+        candidates.push(home.join(".volta/bin/node"));
+        candidates.push(home.join(".nvm/current/bin/node"));
+        candidates.push(home.join(".asdf/shims/node"));
+        candidates.push(home.join(".local/bin/node"));
+        candidates.push(home.join(".local/share/fnm/aliases/default/bin/node"));
+        candidates.push(home.join(".fnm/aliases/default/bin/node"));
+        push_versioned(
+            &mut candidates,
+            &home.join(".nvm/versions/node"),
+            "bin/node",
+        );
+        push_versioned(
+            &mut candidates,
+            &home.join(".local/share/fnm/node-versions"),
+            "installation/bin/node",
+        );
+        push_versioned(
+            &mut candidates,
+            &home.join(".local/share/mise/installs/node"),
+            "bin/node",
+        );
+        push_versioned(&mut candidates, &home.join(".nodenv/versions"), "bin/node");
+    }
+    candidates.push(PathBuf::from("/opt/homebrew/opt/node/bin/node"));
+    candidates.push(PathBuf::from("/usr/local/opt/node/bin/node"));
+    for candidate in candidates {
+        if candidate.is_file() {
+            return Ok(candidate);
+        }
+    }
+
+    Err("Node.js 22 or newer was not found. Install Node.js, or set REINS_NODE_BIN to the absolute path of the node binary.".to_string())
+}
+
 async fn spawn_sidecar(app: Option<AppHandle>) -> Result<Sidecar, String> {
-    let node = std::env::var("REINS_NODE_BIN").unwrap_or_else(|_| "node".to_string());
+    let node = resolve_node_binary()?;
+    if let Some(major) = node_major(&node) {
+        if major < 22 {
+            return Err(format!(
+                "Node.js {major} was found at {}, but Reins needs Node.js 22 or newer. Set REINS_NODE_BIN to a newer binary.",
+                node.display()
+            ));
+        }
+    }
     let script = serve_script()?;
-    let mut child = Command::new(node)
+    let mut child = Command::new(&node)
         .arg(script)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::inherit())
         .spawn()
-        .map_err(|err| format!("Could not start the Reins sidecar: {err}"))?;
+        .map_err(|err| {
+            format!(
+                "Could not start the Reins sidecar with {}: {err}",
+                node.display()
+            )
+        })?;
     let stdin = child
         .stdin
         .take()
@@ -102,6 +219,15 @@ async fn spawn_sidecar(app: Option<AppHandle>) -> Result<Sidecar, String> {
     })
 }
 
+fn request_timeout(method: &str) -> Duration {
+    match method {
+        // Multi-call AI loops: one outline plus one call per business node.
+        "knowledgeAgent" | "aiKnowledgeInit" => Duration::from_secs(900),
+        "diff" | "refreshGraph" | "bootstrap" | "check" | "harnessPack" => Duration::from_secs(120),
+        _ => Duration::from_secs(30),
+    }
+}
+
 async fn request(state: &AppState, method: &str, params: Value) -> Result<Value, String> {
     let receiver = {
         let mut guard = state.sidecar.lock().await;
@@ -128,9 +254,10 @@ async fn request(state: &AppState, method: &str, params: Value) -> Result<Value,
         receiver
     };
 
-    let value = timeout(Duration::from_secs(30), receiver)
+    let limit = request_timeout(method);
+    let value = timeout(limit, receiver)
         .await
-        .map_err(|_| "Sidecar request timed out".to_string())?
+        .map_err(|_| format!("Sidecar request timed out after {}s", limit.as_secs()))?
         .map_err(|_| "Sidecar exited".to_string())?;
     if value.get("ok").and_then(Value::as_bool) == Some(true) {
         return Ok(value.get("data").cloned().unwrap_or(Value::Null));
@@ -251,12 +378,31 @@ pub fn run() {
         .expect("error while running Reins");
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::{request, serve_script, spawn_sidecar, AppState};
     use serde_json::json;
     use std::path::PathBuf;
+
+    #[test]
+    fn gives_ai_calls_a_longer_timeout() {
+        use super::request_timeout;
+        use std::time::Duration;
+        assert_eq!(request_timeout("status"), Duration::from_secs(30));
+        assert!(request_timeout("knowledgeAgent") >= Duration::from_secs(600));
+        assert!(request_timeout("aiKnowledgeInit") >= Duration::from_secs(600));
+    }
+
+    #[test]
+    fn resolves_a_node_binary() {
+        let binary = super::resolve_node_binary().expect("node binary");
+        assert!(binary.is_file(), "{} should exist", binary.display());
+        assert!(
+            super::node_major(&binary).unwrap_or(0) >= 22,
+            "{} should be Node 22 or newer",
+            binary.display()
+        );
+    }
 
     #[test]
     fn finds_the_local_sidecar() {

@@ -25,7 +25,7 @@ The Trail CLI's JSON is an external contract. Reins validates it with zod, keeps
 
 ## 2. Config
 
-Path: `<repo>/.reins/config.json`. Created by `reins init`. Missing config means defaults; Reins does not write a config during a read-only command.
+Path: `<repo>/.reins/config.json` for repository settings. Created by `reins init`. Missing config means defaults; Reins does not write a config during a read-only command. AI provider settings are global at `~/.reins/config.json` (`REINS_HOME` overrides the home directory); the global `llm` block wins over a legacy repo block.
 
 ```json
 {
@@ -1236,29 +1236,65 @@ A host that drops the ref loses the threads; the nodes themselves are unaffected
 | --- | --- | --- |
 | `default` | product, component, delivery, inbox | Most repositories. |
 | `minimal` | component, inbox | Small repositories, least ceremony. |
-| `c4` | context, container, component, code, ownership, inbox | Architecture decisions at C4 levels plus code ownership. |
+| `c4` | context, container, component, code, inbox | Four C4 levels, one folder per level, plus the proposal inbox. |
 | `domain` | product, context, component, inbox | Bounded contexts and their language. |
 
 `reinss knowledge init --from-code` builds a deterministic plan from the Trail graph. `--ai` adds one optional model call:
 
 - Disabled unless `llm.enabled` is true, `llm.model` is set, and `REINS_LLM_API_KEY` or `OPENAI_API_KEY` is in the environment.
 - `llm.baseUrl` defaults to `https://api.openai.com/v1`; any OpenAI-compatible chat completions endpoint works.
-- The prompt contains the template, the planned components, and up to 12,000 characters from `openspec/` specs, proposals, designs, and README.
+- The prompt contains the template, the planned components, every markdown document in the repository (prioritized `AGENTS.md`, `README.md`, `ARCHITECTURE.md`, `docs/`, `openspec/`, capped at 24,000 characters), and excerpts from any OpenAPI or Swagger file. The first instruction is to read the markdown before drafting.
 - Without `--write`, the command prints the prompt and makes no request.
 - With `--write`, drafts are validated against the planned components and template layers. Each accepted draft is written as `status: proposed` with `provenance.kind: agent`; a human accepts it.
 - A failed request returns `LLM_FAILED` and writes nothing. There is no retry loop.
 
-The desktop Settings page discovers local providers by probing these OpenAI-compatible endpoints with a 700 ms timeout:
+The desktop Settings page offers cloud providers and probes local servers. Every provider is used through an OpenAI-compatible chat completions endpoint.
 
-| Provider | Base URL |
-| --- | --- |
-| Ollama | `http://127.0.0.1:11434/v1` |
-| LM Studio | `http://127.0.0.1:1234/v1` |
-| llama.cpp | `http://127.0.0.1:8080/v1` |
-| vLLM | `http://127.0.0.1:8000/v1` |
-| text-generation-webui | `http://127.0.0.1:5000/v1` |
+| Provider | Base URL | Key from |
+| --- | --- | --- |
+| DeepSeek | `https://api.deepseek.com/v1` | `DEEPSEEK_API_KEY` |
+| Google Gemini | `https://generativelanguage.googleapis.com/v1beta/openai` | `GEMINI_API_KEY` or `GOOGLE_API_KEY` |
+| xAI Grok | `https://api.x.ai/v1` | `XAI_API_KEY` or `GROK_API_KEY` |
+| Anthropic Claude | `https://api.anthropic.com/v1` | `ANTHROPIC_API_KEY` or `CLAUDE_API_KEY` |
+| OpenAI | `https://api.openai.com/v1` | `OPENAI_API_KEY` |
+| Ollama | `http://127.0.0.1:11434/v1` | none |
+| LM Studio | `http://127.0.0.1:1234/v1` | none |
+| llama.cpp | `http://127.0.0.1:8080/v1` | none |
+| vLLM | `http://127.0.0.1:8000/v1` | none |
+| text-generation-webui | `http://127.0.0.1:5000/v1` | none |
 
-Discovery and saving are explicit user actions. Saving validates the whole config and preserves every other key. A loopback `baseUrl` needs no API key; any other endpoint requires `REINS_LLM_API_KEY` or `OPENAI_API_KEY`.
+A local agent proxy is discovered like a local model: it must expose an OpenAI-compatible `/v1/models` and `/v1/chat/completions`. The desktop probes `127.0.0.1:8082` as a Claude Code proxy and `127.0.0.1:4000` as a generic agent proxy, plus the local model ports. Any other proxy can be entered as a Base URL.
+
+`REINS_LLM_API_KEY` works for any provider as the last fallback. Keys are read from the environment only and never written to either config file.
+
+`testAiConnection` sends one short chat request with the chosen base URL, model, and key, and returns `ok`, latency, the model, and the model list. The desktop Settings page exposes it as **Test connection**; it works on unsaved form values.
+
+`reinss knowledge clean` previews temp files, the index cache, empty directories, and optionally `rejected` or `deprecated` nodes. `--all` adds every node, `_` guidance file, and index file, while keeping `template.md` and the folder skeleton. `--write` deletes only what the preview listed.
+
+Discovery and saving are explicit user actions. Cloud providers are always listed from the built-in catalog and show whether their key is present; when a key exists, Settings also asks `/models` for the live list. Local servers are probed with a 1.5 s timeout. Saving validates the whole config and preserves every other key. A loopback `baseUrl` needs no API key; any other endpoint needs a key for its provider.
+
+### 7.12 Business knowledge agent
+
+`reinss knowledge agent` builds business knowledge in one loop round:
+
+1. Test the configured model.
+2. Read every markdown document and any OpenAPI file.
+3. Ask for a JSON outline of business domains and nodes. Tooling topics (ESLint, Prettier, CI, Docker, build, dependencies, lint, test runners) are rejected by prompt and by a filter on the parsed outline.
+4. Write one seed node (`product/overview` when the template has a product layer, otherwise the first layer prefix).
+5. For each business node, make one model call for the full body, then write it as `status: proposed` with an `implements` link to the seed.
+6. Return step timings and counts.
+
+`--write` is required for files. The loop is one round per command; a DSH worker runs a round and reports, and the lead decides whether to continue. Nodes only land as proposed.
+
+Custom templates are stored as JSON at `.reins/knowledge/_templates/<id>.json` with `name`, `description`, and `template`. Built-in templates cannot be overwritten. The Settings Templates tab lists both, and a custom id appears in the Initialize dialog. Deleting a template removes only the stored definition; an existing `template.md` is untouched.
+
+Prompts are editable in Settings and stored at `.reins/knowledge/_prompts.json`:
+
+```json
+{ "version": 1, "outline": "...", "node": "..." }
+```
+
+Both fields accept placeholders: `{template}`, `{markdown}`, `{openapi}`, `{components}`, `{maxNodes}`, `{project}`, `{vision}`, `{domain}`, `{domainSummary}`, `{nodeTitle}`, `{nodeType}`, `{nodeSummary}`. An empty field falls back to the built-in default. The file is committed and starts with `_`, so the tree never treats it as a node.
 
 ## 8. Check report
 

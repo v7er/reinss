@@ -8,20 +8,22 @@ import {
   Select,
   Stack,
   Switch,
+  Tabs,
   Text,
   TextInput,
   UnstyledButton,
 } from "@mantine/core";
 import type { Component, Surface, SurfacePage } from "@reinss/core";
 import { IconSearch } from "@tabler/icons-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useReins } from "./context.js";
+import { isSurfaceCacheFresh, readSurfaceCache, writeSurfaceCache } from "./surfaceCache.js";
 import { useAsync } from "./useAsync.js";
 
 export interface SurfaceExplorerProps {
   kind?: Surface["kind"];
   framework?: string;
-  height?: number;
+  height?: number | string;
 }
 
 const kindColor: Record<Component["kind"], string> = {
@@ -35,15 +37,29 @@ const kindColor: Record<Component["kind"], string> = {
   unknown: "gray",
 };
 
-export function SurfaceExplorer({ kind, framework, height = 520 }: SurfaceExplorerProps) {
-  const { client, onNavigate } = useReins();
+export function SurfaceExplorer({ kind, framework, height = "100%" }: SurfaceExplorerProps) {
+  const { client, onNavigate, repoRoot } = useReins();
   const [query, setQuery] = useState("");
   const [component, setComponent] = useState<string | null>(null);
   const [changedOnly, setChangedOnly] = useState(false);
   const [openapiOnly, setOpenapiOnly] = useState(false);
+  const [activeGroup, setActiveGroup] = useState<string | null>(null);
+  const filterKey = JSON.stringify({
+    repo: repoRoot ?? "repo",
+    kind: kind ?? null,
+    framework: framework ?? null,
+    query,
+    component,
+    changedOnly,
+    openapiOnly,
+  });
   const state = useAsync(
-    () =>
-      client.call<SurfacePage>("listSurfaces", {
+    async () => {
+      if (isSurfaceCacheFresh(filterKey)) {
+        const cached = readSurfaceCache(filterKey);
+        if (cached) return cached;
+      }
+      const page = await client.call<SurfacePage>("listSurfaces", {
         ...(kind ? { kind } : {}),
         ...(framework ? { framework } : {}),
         ...(query ? { query } : {}),
@@ -52,9 +68,22 @@ export function SurfaceExplorer({ kind, framework, height = 520 }: SurfaceExplor
         ...(openapiOnly ? { evidence: "openapi" } : {}),
         range: { mode: "working" },
         limit: 500,
-      }),
-    [kind, framework, query, component, changedOnly, openapiOnly],
+      });
+      writeSurfaceCache(filterKey, page);
+      return page;
+    },
+    [kind, framework, query, component, changedOnly, openapiOnly, filterKey],
+    readSurfaceCache(filterKey),
   );
+
+  // First paint comes from the cache; refresh in the background every 10 seconds.
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (document.hidden) return;
+      state.reload();
+    }, 10_000);
+    return () => window.clearInterval(timer);
+  }, [state.reload]);
 
   const componentOptions = useMemo(() => {
     const components = state.data?.components ?? [];
@@ -88,8 +117,12 @@ export function SurfaceExplorer({ kind, framework, height = 520 }: SurfaceExplor
       .map((component) => ({ component, surfaces: buckets.get(component.id) ?? [] }));
   }, [state.data]);
 
+  const active = groups.some((group) => group.component.id === activeGroup)
+    ? activeGroup
+    : (groups[0]?.component.id ?? null);
+
   return (
-    <Stack gap="sm" h={height}>
+    <Stack gap="sm" h={height} style={{ minHeight: 0 }}>
       <Group justify="space-between">
         <TextInput
           value={query}
@@ -129,7 +162,7 @@ export function SurfaceExplorer({ kind, framework, height = 520 }: SurfaceExplor
           </Badge>
         </Group>
       </Group>
-      {state.loading ? (
+      {state.loading && !state.data ? (
         <Group gap="sm">
           <Loader size="sm" />
           <Text size="sm" c="dimmed">
@@ -142,71 +175,88 @@ export function SurfaceExplorer({ kind, framework, height = 520 }: SurfaceExplor
           {state.error.message}
         </Alert>
       ) : null}
-      <ScrollArea style={{ flex: 1 }} type="auto">
-        <Stack gap="lg">
-          {groups.map(({ component, surfaces }) => (
-            <Stack key={component.id} gap={4}>
-              <Group gap="xs">
-                <Text
-                  size="xs"
-                  tt="uppercase"
-                  c="dimmed"
-                  fw={600}
-                  style={{ letterSpacing: "0.06em" }}
-                >
-                  {component.name}
-                </Text>
-                <Badge size="xs" variant="light" color={kindColor[component.kind]}>
-                  {component.kind}
+      {groups.length > 0 ? (
+        <Tabs
+          value={active}
+          onChange={(value) => setActiveGroup(value)}
+          style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}
+        >
+          <Tabs.List>
+            {groups.map(({ component: groupComponent, surfaces }) => (
+              <Tabs.Tab
+                key={groupComponent.id}
+                value={groupComponent.id}
+                title={`${groupComponent.kind} · ${surfaces.length} surfaces`}
+              >
+                <Group gap={6} wrap="nowrap">
+                  <span>{groupComponent.name}</span>
+                  <Badge size="xs" variant="light" color={kindColor[groupComponent.kind]}>
+                    {surfaces.length}
+                  </Badge>
+                  {groupComponent.changed ? (
+                    <Badge size="xs" variant="filled" color="yellow">
+                      changed
+                    </Badge>
+                  ) : null}
+                </Group>
+              </Tabs.Tab>
+            ))}
+          </Tabs.List>
+          {groups.map(({ component: groupComponent, surfaces }) => (
+            <Tabs.Panel
+              key={groupComponent.id}
+              value={groupComponent.id}
+              pt="sm"
+              style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}
+            >
+              <Group gap="xs" mb={6}>
+                <Badge size="xs" variant="light" color={kindColor[groupComponent.kind]}>
+                  {groupComponent.kind}
                 </Badge>
                 <Text size="xs" c="dimmed">
-                  {surfaces.length}
+                  {groupComponent.name} owns {surfaces.length} entry points
                 </Text>
-                {component.changed ? (
-                  <Badge size="xs" variant="filled" color="yellow">
-                    changed
-                  </Badge>
-                ) : null}
               </Group>
-              <Paper withBorder radius="lg" p={4}>
-                {surfaces.map((surface) => (
-                  <UnstyledButton
-                    key={`${surface.id}-${surface.file}-${surface.line}`}
-                    className="reins-row"
-                    onClick={() => onNavigate?.({ type: "surface", id: surface.id })}
-                  >
-                    <span className="reins-row-main">
-                      {surface.method ? `${surface.method} ` : ""}
-                      {surface.route ?? surface.label}
-                      {surface.change ? (
-                        <Badge
-                          size="xs"
-                          ml={8}
-                          variant="light"
-                          color={surface.change.touched ? "yellow" : "gray"}
-                        >
-                          {surface.change.touched ? "changed" : "file"}
-                        </Badge>
-                      ) : null}
-                    </span>
-                    <span className="reins-row-meta">
-                      {surface.file}:{surface.line}
-                      {surface.symbolName ? ` · ${surface.symbolName}` : ""}
-                    </span>
-                  </UnstyledButton>
-                ))}
-              </Paper>
-            </Stack>
+              <ScrollArea style={{ flex: 1 }} type="auto">
+                <Paper withBorder radius="lg" p={4}>
+                  {surfaces.map((surface) => (
+                    <UnstyledButton
+                      key={`${surface.id}-${surface.file}-${surface.line}`}
+                      className="reins-row"
+                      onClick={() => onNavigate?.({ type: "surface", id: surface.id })}
+                    >
+                      <span className="reins-row-main">
+                        {surface.method ? `${surface.method} ` : ""}
+                        {surface.route ?? surface.label}
+                        {surface.change ? (
+                          <Badge
+                            size="xs"
+                            ml={8}
+                            variant="light"
+                            color={surface.change.touched ? "yellow" : "gray"}
+                          >
+                            {surface.change.touched ? "changed" : "file"}
+                          </Badge>
+                        ) : null}
+                      </span>
+                      <span className="reins-row-meta">
+                        {surface.file}:{surface.line}
+                        {surface.symbolName ? ` · ${surface.symbolName}` : ""}
+                      </span>
+                    </UnstyledButton>
+                  ))}
+                </Paper>
+              </ScrollArea>
+            </Tabs.Panel>
           ))}
-          {state.data && state.data.items.length === 0 ? (
-            <Text size="sm" c="dimmed">
-              {changedOnly
-                ? "No surfaces changed in the working tree."
-                : "No surfaces found. Try a repository with Express, Hono, Next.js, React Router, Commander, or FastAPI."}
-            </Text>
-          ) : null}
-        </Stack>
-      </ScrollArea>
+        </Tabs>
+      ) : state.data ? (
+        <Text size="sm" c="dimmed">
+          {changedOnly
+            ? "No surfaces changed in the working tree."
+            : "No surfaces found. Try a repository with Express, Hono, Next.js, React Router, Commander, or FastAPI."}
+        </Text>
+      ) : null}
     </Stack>
   );
 }

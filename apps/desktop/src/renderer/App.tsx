@@ -42,6 +42,7 @@ import type {
   GitSyncRef,
   GraphNode,
   GraphSlice,
+  KnowledgeCleanPlan,
   NavigationTarget,
   RepoStatus as RepoStatusType,
   SemanticDiff,
@@ -55,7 +56,9 @@ import {
   GitRefs,
   GitTreeViewer,
   GraphView,
+  KnowledgePromptsPanel,
   KnowledgeStudio,
+  KnowledgeTemplatesPanel,
   LANE_COLORS,
   layoutGitTree,
   ReinsProvider,
@@ -89,7 +92,15 @@ import {
   IconTrash,
   IconWand,
 } from "@tabler/icons-react";
-import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Component,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import appIcon from "./assets/app-icon.png";
 import {
   closeRepository,
@@ -177,7 +188,7 @@ function ToolPage({
   children: ReactNode;
 }) {
   return (
-    <Stack gap="lg">
+    <Stack gap="lg" className="app-page">
       <Group gap="sm" align="flex-start" wrap="nowrap">
         <Tooltip label="Back" position="top">
           <ActionIcon
@@ -1654,14 +1665,22 @@ function SurfacesTool({
   graphRoot: { symbolId: string } | null;
 }) {
   return (
-    <Tabs value={tab} onChange={(value) => value && onTab(value as SurfaceTab)}>
+    <Tabs
+      value={tab}
+      onChange={(value) => value && onTab(value as SurfaceTab)}
+      style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}
+    >
       <Tabs.List>
         <Tabs.Tab value="entry">Entry points</Tabs.Tab>
         <Tabs.Tab value="flow">Flow</Tabs.Tab>
         <Tabs.Tab value="graph">Graph</Tabs.Tab>
       </Tabs.List>
-      <Tabs.Panel value="entry" pt="md">
-        <SurfaceExplorer height={560} />
+      <Tabs.Panel
+        value="entry"
+        pt="md"
+        style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}
+      >
+        <SurfaceExplorer height="100%" />
       </Tabs.Panel>
       <Tabs.Panel value="flow" pt="md">
         <FlowTool target={flowTarget} onTarget={onFlowTarget} />
@@ -1673,8 +1692,14 @@ function SurfacesTool({
   );
 }
 
-function KnowledgeTool() {
-  return <KnowledgeStudio height={560} />;
+function KnowledgeTool({
+  initSignal,
+  refreshSignal,
+}: {
+  initSignal: number;
+  refreshSignal: number;
+}) {
+  return <KnowledgeStudio initSignal={initSignal} refreshSignal={refreshSignal} />;
 }
 
 function HomeTool({
@@ -1905,7 +1930,17 @@ function Workspace({
   const [surfaceTab, setSurfaceTab] = useState<SurfaceTab>("entry");
   const [gitRange, setGitRange] = useState<DiffRange>({ mode: "working" });
   const [switcherOpen, setSwitcherOpen] = useState(false);
+  const [switching, setSwitching] = useState<string | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [initSignal, setInitSignal] = useState(0);
+  const [knowledgeRefresh, setKnowledgeRefresh] = useState(0);
+  const [cleanOpen, setCleanOpen] = useState(false);
+  const [cleanPlan, setCleanPlan] = useState<KnowledgeCleanPlan | null>(null);
+  const [cleanRejected, setCleanRejected] = useState(false);
+  const [cleanDeprecated, setCleanDeprecated] = useState(false);
+  const [cleanAll, setCleanAll] = useState(false);
+  const [cleanBusy, setCleanBusy] = useState(false);
+  const [cleanError, setCleanError] = useState<string | null>(null);
   const [repos, setRepos] = useState<string[]>([]);
   const [switchError, setSwitchError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -1948,6 +1983,52 @@ function Workspace({
     setSurfaceTab("entry");
   }, [repo.root]);
 
+  const loadCleanPlan = useCallback(
+    async (rejected: boolean, deprecated: boolean, all: boolean) => {
+      setCleanBusy(true);
+      setCleanError(null);
+      try {
+        const plan = await client.call<KnowledgeCleanPlan>("cleanKnowledge", {
+          rejected,
+          deprecated,
+          all,
+        });
+        setCleanPlan(plan);
+      } catch (err) {
+        setCleanError(err instanceof Error ? err.message : String(err));
+      } finally {
+        setCleanBusy(false);
+      }
+    },
+    [client],
+  );
+
+  useEffect(() => {
+    if (!cleanOpen) return;
+    void loadCleanPlan(cleanRejected, cleanDeprecated, cleanAll);
+  }, [cleanOpen, cleanRejected, cleanDeprecated, cleanAll, loadCleanPlan]);
+
+  const applyClean = useCallback(async () => {
+    setCleanBusy(true);
+    setCleanError(null);
+    try {
+      const plan = await client.call<KnowledgeCleanPlan>("cleanKnowledge", {
+        write: true,
+        rejected: cleanRejected,
+        deprecated: cleanDeprecated,
+        all: cleanAll,
+      });
+      setNotice(`Cleaned ${plan.written.length} paths.`);
+      setCleanOpen(false);
+      setKnowledgeRefresh((value) => value + 1);
+      onStatus(await client.call<RepoStatusType>("status"));
+    } catch (err) {
+      setCleanError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setCleanBusy(false);
+    }
+  }, [cleanAll, cleanDeprecated, cleanRejected, client, onStatus]);
+
   const openSwitcher = useCallback(() => {
     setRepos(readRecent(REPOS_KEY));
     setSwitchError(null);
@@ -1965,18 +2046,27 @@ function Workspace({
     }
   };
 
-  const switchRepo = async (path?: string) => {
-    setSwitchError(null);
-    const response = await openRepository(path);
-    if (!response) return;
-    if (!response.ok || !response.data) {
-      setSwitchError(response.error?.message ?? "Could not open repository.");
-      return;
-    }
-    setRepos(rememberRepo(response.data.repo.root ?? response.data.repo.name));
-    setSwitcherOpen(false);
-    onStatus(response.data);
-  };
+  const switchRepo = useCallback(
+    async (path?: string) => {
+      if (switching) return;
+      setSwitchError(null);
+      setSwitching(path ?? "dialog");
+      try {
+        const response = await openRepository(path);
+        if (!response) return;
+        if (!response.ok || !response.data) {
+          setSwitchError(response.error?.message ?? "Could not open repository.");
+          return;
+        }
+        setRepos(rememberRepo(response.data.repo.root ?? response.data.repo.name));
+        setSwitcherOpen(false);
+        onStatus(response.data);
+      } finally {
+        setSwitching(null);
+      }
+    },
+    [onStatus, switching],
+  );
 
   useHotkeys([["mod + K", () => spotlight.open()]]);
 
@@ -2063,6 +2153,31 @@ function Workspace({
       ...recentActions,
       ...toolActions,
       {
+        id: "init-knowledge",
+        label: "Initialize knowledge",
+        description: "Choose a template, scan code, or draft with AI",
+        group: "Knowledge",
+        keywords: ["init", "knowledge", "template", "ai", "bootstrap"],
+        leftSection: <IconWand size={16} />,
+        onClick: () => {
+          setInitSignal((value) => value + 1);
+          select("knowledge");
+        },
+      },
+      {
+        id: "clean-knowledge",
+        label: "Clean knowledge",
+        description: "Remove temp files, cache, empty folders, and dead nodes",
+        group: "Knowledge",
+        keywords: ["clean", "cleanup", "knowledge", "temp", "cache", "rejected"],
+        leftSection: <IconTrash size={16} />,
+        onClick: () => {
+          setCleanError(null);
+          setCleanPlan(null);
+          setCleanOpen(true);
+        },
+      },
+      {
         id: "repos",
         label: "Repositories",
         description: "List opened and saved repositories",
@@ -2109,20 +2224,21 @@ function Workspace({
         group: "Repository",
         keywords: ["open", "folder", "repo"],
         leftSection: <IconFolder size={16} />,
-        onClick: () => {
-          void openRepository().then((response) => {
-            if (response?.ok && response.data) onStatus(response.data);
-          });
-        },
+        onClick: () => void switchRepo(),
       },
     ];
-  }, [client, onStatus, openSwitcher, recent, select, syncAll]);
+  }, [client, onStatus, openSwitcher, recent, select, switchRepo, syncAll]);
 
   return (
-    <ReinsProvider client={client} onNavigate={onNavigate} version={syncVersion}>
+    <ReinsProvider
+      client={client}
+      onNavigate={onNavigate}
+      version={syncVersion}
+      repoRoot={repo.root ?? repo.name}
+    >
       <Box className="app-shell">
         <Box className="app-main">
-          <Container size={1120} px="lg" py="xl">
+          <Container fluid className="app-content" px="lg" py="lg">
             {notice ? (
               <Alert
                 color="blue"
@@ -2191,7 +2307,7 @@ function Workspace({
                 title="Knowledge"
                 description="Notes, constraints, and the check that keeps them honest."
               >
-                <KnowledgeTool />
+                <KnowledgeTool initSignal={initSignal} refreshSignal={knowledgeRefresh} />
               </ToolPage>
             ) : null}
           </Container>
@@ -2216,7 +2332,9 @@ function Workspace({
 
         <Modal
           opened={switcherOpen}
-          onClose={() => setSwitcherOpen(false)}
+          onClose={() => {
+            if (!switching) setSwitcherOpen(false);
+          }}
           title="Repositories"
           centered
           radius="lg"
@@ -2232,6 +2350,7 @@ function Workspace({
                 <UnstyledButton
                   className="reins-row"
                   style={{ flex: 1, width: "auto", minWidth: 0 }}
+                  disabled={Boolean(switching)}
                   onClick={() => void switchRepo(path)}
                 >
                   <Group gap="sm" wrap="nowrap" style={{ minWidth: 0 }}>
@@ -2256,6 +2375,7 @@ function Workspace({
                     variant="subtle"
                     color="red"
                     aria-label={`Remove ${repoLabel(path)} from recent`}
+                    disabled={Boolean(switching)}
                     onClick={() => void removeRepo(path)}
                   >
                     <IconTrash size={16} />
@@ -2263,6 +2383,18 @@ function Workspace({
                 </Tooltip>
               </Group>
             ))}
+            {switching ? (
+              <Alert color="blue" variant="light">
+                <Group gap="sm">
+                  <Loader size="sm" />
+                  <Text size="sm">
+                    {switching === "dialog"
+                      ? "Waiting for a folder…"
+                      : `Opening ${repoLabel(switching)} and starting the sidecar…`}
+                  </Text>
+                </Group>
+              </Alert>
+            ) : null}
             {switchError ? (
               <Alert color="red" variant="light">
                 {switchError}
@@ -2271,6 +2403,8 @@ function Workspace({
             <Button
               variant="light"
               leftSection={<IconPlus size={16} />}
+              loading={Boolean(switching)}
+              disabled={Boolean(switching)}
               onClick={() => void switchRepo()}
             >
               Open repo
@@ -2287,13 +2421,115 @@ function Workspace({
         />
 
         <Modal
+          opened={cleanOpen}
+          onClose={() => setCleanOpen(false)}
+          title="Clean knowledge"
+          centered
+          size="lg"
+        >
+          <Stack gap="sm">
+            <Text size="sm" c="dimmed">
+              Preview only. Cleaning removes temp files, the disposable index, empty folders, and
+              nodes you mark dead. Accepted nodes and inbox are kept.
+            </Text>
+            {cleanPlan ? (
+              <Stack gap={4}>
+                <Text size="sm">
+                  {cleanPlan.tempFiles.length} temp files · {cleanPlan.emptyDirs.length} empty
+                  folders · {cleanPlan.rejected.length} rejected · {cleanPlan.deprecated.length}{" "}
+                  deprecated · index {cleanPlan.cache ? "present" : "absent"}
+                </Text>
+                <ScrollArea.Autosize mah={160} type="auto">
+                  {[
+                    ...cleanPlan.tempFiles,
+                    ...cleanPlan.emptyDirs,
+                    ...cleanPlan.rejected,
+                    ...cleanPlan.deprecated,
+                    ...cleanPlan.all,
+                  ].map((path) => (
+                    <Text key={path} size="xs" ff="monospace" c="dimmed">
+                      {path}
+                    </Text>
+                  ))}
+                </ScrollArea.Autosize>
+              </Stack>
+            ) : (
+              <Text size="sm" c="dimmed">
+                Loading preview…
+              </Text>
+            )}
+            <Switch
+              label="Include rejected nodes"
+              checked={cleanRejected}
+              onChange={(event) => setCleanRejected(event.currentTarget.checked)}
+            />
+            <Switch
+              label="Include deprecated nodes"
+              checked={cleanDeprecated}
+              onChange={(event) => setCleanDeprecated(event.currentTarget.checked)}
+            />
+            <Switch
+              label="Remove all knowledge (keep template.md)"
+              color="red"
+              checked={cleanAll}
+              onChange={(event) => setCleanAll(event.currentTarget.checked)}
+            />
+            {cleanAll ? (
+              <Alert color="red" variant="light">
+                This removes every node, <code>_</code> guidance file, and index file. The template
+                and folder skeleton stay.
+              </Alert>
+            ) : null}
+            {cleanError ? (
+              <Alert color="red" variant="light">
+                {cleanError}
+              </Alert>
+            ) : null}
+            <Group justify="flex-end">
+              <Button
+                size="compact-sm"
+                variant="default"
+                loading={cleanBusy}
+                onClick={() => void loadCleanPlan(cleanRejected, cleanDeprecated, cleanAll)}
+              >
+                Refresh preview
+              </Button>
+              <Button
+                size="compact-sm"
+                color="red"
+                loading={cleanBusy}
+                disabled={!cleanPlan}
+                onClick={() => void applyClean()}
+              >
+                Clean
+              </Button>
+            </Group>
+          </Stack>
+        </Modal>
+
+        <Modal
           opened={settingsOpen}
           onClose={() => setSettingsOpen(false)}
           title="Settings"
           centered
           size="lg"
         >
-          <AiSettingsPanel />
+          <Tabs defaultValue="ai">
+            <Tabs.List>
+              <Tabs.Tab value="ai">AI provider</Tabs.Tab>
+              <Tabs.Tab value="templates">Templates</Tabs.Tab>
+              <Tabs.Tab value="prompts">Knowledge prompts</Tabs.Tab>
+            </Tabs.List>
+            <Tabs.Panel value="ai" pt="md">
+              <AiSettingsPanel />
+            </Tabs.Panel>
+            <Tabs.Panel value="templates" pt="md">
+              <KnowledgeTemplatesPanel />
+            </Tabs.Panel>
+            <Tabs.Panel value="prompts" pt="md">
+              <KnowledgePromptsPanel />
+            </Tabs.Panel>
+          </Tabs>
         </Modal>
 
         <Spotlight
@@ -2318,23 +2554,30 @@ function Workspace({
 function Launcher({ onOpen }: { onOpen: (status: RepoStatusType) => void }) {
   const [repos, setRepos] = useState<string[]>(() => readRecent(REPOS_KEY));
   const [error, setError] = useState<string | null>(null);
+  const [opening, setOpening] = useState<string | null>(null);
 
   const remove = (path: string) => {
     setRepos(forgetRepo(path));
   };
 
   const open = async (path?: string) => {
+    if (opening) return;
     setError(null);
-    const response = await openRepository(path);
-    if (!response) return;
-    if (!response.ok) {
-      setError(response.error?.message ?? "Could not open repository.");
-      return;
+    setOpening(path ?? "dialog");
+    try {
+      const response = await openRepository(path);
+      if (!response) return;
+      if (!response.ok) {
+        setError(response.error?.message ?? "Could not open repository.");
+        return;
+      }
+      const status = response.data as RepoStatusType;
+      const next = rememberRepo(status.repo.root ?? status.repo.name);
+      setRepos(next);
+      onOpen(status);
+    } finally {
+      setOpening(null);
     }
-    const status = response.data as RepoStatusType;
-    const next = rememberRepo(status.repo.root ?? status.repo.name);
-    setRepos(next);
-    onOpen(status);
   };
 
   useHotkeys([["mod + K", () => spotlight.open()]]);
@@ -2371,6 +2614,7 @@ function Launcher({ onOpen }: { onOpen: (status: RepoStatusType) => void }) {
                 <UnstyledButton
                   className="reins-row"
                   style={{ flex: 1, width: "auto", minWidth: 0 }}
+                  disabled={Boolean(opening)}
                   onClick={() => void open(repo)}
                 >
                   <Group gap="sm" wrap="nowrap" style={{ minWidth: 0 }}>
@@ -2389,6 +2633,7 @@ function Launcher({ onOpen }: { onOpen: (status: RepoStatusType) => void }) {
                     variant="subtle"
                     color="red"
                     aria-label={`Remove ${repoLabel(repo)} from recent`}
+                    disabled={Boolean(opening)}
                     onClick={() => remove(repo)}
                   >
                     <IconTrash size={16} />
@@ -2403,6 +2648,18 @@ function Launcher({ onOpen }: { onOpen: (status: RepoStatusType) => void }) {
           </Text>
         )}
 
+        {opening ? (
+          <Alert color="blue" variant="light">
+            <Group gap="sm">
+              <Loader size="sm" />
+              <Text size="sm">
+                {opening === "dialog"
+                  ? "Waiting for a folder…"
+                  : `Opening ${repoLabel(opening)} and starting the sidecar…`}
+              </Text>
+            </Group>
+          </Alert>
+        ) : null}
         {error ? (
           <Alert color="red" variant="light">
             {error}
@@ -2435,6 +2692,36 @@ function Launcher({ onOpen }: { onOpen: (status: RepoStatusType) => void }) {
   );
 }
 
+class AppErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
+  state: { error: Error | null } = { error: null };
+
+  static getDerivedStateFromError(error: Error): { error: Error } {
+    return { error };
+  }
+
+  componentDidCatch(error: Error): void {
+    console.error(error);
+  }
+
+  render(): ReactNode {
+    if (this.state.error) {
+      return (
+        <Center mih="100vh" px="lg">
+          <Stack w={640} maw="100%">
+            <Alert color="red" variant="light" title="Reins hit an error">
+              <Text size="sm">{this.state.error.message}</Text>
+            </Alert>
+            <Button variant="default" onClick={() => window.location.reload()}>
+              Reload
+            </Button>
+          </Stack>
+        </Center>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 function ThemeBootstrap() {
   const { setColorScheme } = useMantineColorScheme();
   useEffect(() => {
@@ -2463,12 +2750,14 @@ export function App() {
 
   return (
     <ReinsProvider client={client} theme="light">
-      <ThemeBootstrap />
-      {status ? (
-        <Workspace repo={status.repo} onStatus={setStatus} onClose={() => setStatus(null)} />
-      ) : (
-        <Launcher onOpen={setStatus} />
-      )}
+      <AppErrorBoundary>
+        <ThemeBootstrap />
+        {status ? (
+          <Workspace repo={status.repo} onStatus={setStatus} onClose={() => setStatus(null)} />
+        ) : (
+          <Launcher onOpen={setStatus} />
+        )}
+      </AppErrorBoundary>
     </ReinsProvider>
   );
 }

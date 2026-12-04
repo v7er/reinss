@@ -34,7 +34,12 @@ export function RepoStatus({ compact = false }: RepoStatusProps) {
       <Text fw={650} size="sm">
         {status.repo.name}
       </Text>
-      <Badge size="xs" variant="light" color={status.graph.state === "ready" ? "green" : "orange"}>
+      <Badge
+        size="xs"
+        variant="light"
+        color={status.graph.state === "ready" ? "green" : "orange"}
+        title="Trail code graph state: ready, stale, missing, or error."
+      >
         {status.graph.state}
       </Badge>
       <Text size="xs" c="dimmed">
@@ -49,16 +54,21 @@ export function RepoStatus({ compact = false }: RepoStatusProps) {
         </Text>
       ) : null}
       {status.git.dirty ? (
-        <Badge size="xs" variant="light" color="yellow">
+        <Badge
+          size="xs"
+          variant="light"
+          color="yellow"
+          title="The working tree has uncommitted changes."
+        >
           dirty
         </Badge>
       ) : null}
       {!compact ? (
         <>
-          <Text size="xs" c="dimmed">
-            {status.knowledge.nodes} nodes
+          <Text size="xs" c="dimmed" title="Markdown nodes under .reins/knowledge">
+            {(status.knowledge as { nodes?: number } | undefined)?.nodes ?? 0} nodes
           </Text>
-          <Text size="xs" c="dimmed">
+          <Text size="xs" c="dimmed" title="Detected entry points from code and specs">
             {status.surfaces.count} surfaces
           </Text>
         </>

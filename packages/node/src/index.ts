@@ -12,6 +12,7 @@ export {
   defaultKnowledgeTemplate,
   planKnowledgeBootstrap,
 } from "./knowledge-bootstrap.js";
+export { cleanKnowledge } from "./knowledge-clean.js";
 export { addKnowledgeComment, knowledgeComments } from "./knowledge-comments.js";
 export { knowledgeCoverage } from "./knowledge-coverage.js";
 export {
@@ -35,11 +36,17 @@ export {
   loadKnowledgeTree,
 } from "./knowledge-tree.js";
 export {
-  aiKeysFromEnv,
   aiSettingsView,
+  CLOUD_PROVIDERS,
+  discoverAi,
   discoverLocalAi,
   isLocalEndpoint,
+  keyEnvFor,
+  keyFromEnv,
+  providerFor,
   saveAiSettings,
+  settingsApiKey,
+  testAiConnection,
 } from "./local-ai.js";
 export { startMcpServer } from "./mcp.js";
 export { readText, realRoot, resolveWithinRoot, writeAtomic } from "./paths.js";

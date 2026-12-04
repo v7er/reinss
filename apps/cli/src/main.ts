@@ -46,8 +46,7 @@ function fail(err: unknown): never {
     code === "TRAIL_TIMEOUT" ||
     code === "TRAIL_MISSING_GRAFT" ||
     code === "GIT_MISSING" ||
-    code === "GIT_FAILED" ||
-    code === "GRAPH_MISSING"
+    code === "GIT_FAILED"
       ? 2
       : code === "GRAPH_TRUNCATED" || code === "TRAIL_OUTPUT_LIMIT" || code === "KNOWLEDGE_LIMIT"
         ? 3
@@ -1254,6 +1253,89 @@ knowledge
       fail(err);
     }
   });
+
+knowledge
+  .command("agent")
+  .description("Run the business knowledge agent loop: outline, seed, write nodes")
+  .argument("[dir]", "repository root", ".")
+  .option("--write", "write proposed nodes (default preview)")
+  .option("--max-nodes <n>", "node cap", "12")
+  .option("--json", "machine-readable output")
+  .action(async (dir: string, opts: { write?: boolean; maxNodes: string; json?: boolean }) => {
+    try {
+      const session = await sessionFor(dir);
+      const result = await session.knowledgeAgent({
+        write: opts.write,
+        maxNodes: Number(opts.maxNodes),
+      });
+      if (opts.json) ok(result);
+      else {
+        for (const step of result.steps) {
+          process.stdout.write(`${step.label.padEnd(22)} ${step.detail}\n`);
+        }
+        process.stdout.write(`seed: ${result.seed}\n`);
+        for (const domain of result.outline.domains) {
+          process.stdout.write(`  ${domain.name}: ${domain.nodes.length} nodes\n`);
+        }
+        if (!opts.write) process.stdout.write("Preview only. Re-run with --write.\n");
+        else
+          process.stdout.write(
+            `written ${result.written.length}, skipped ${result.skipped.length}\n`,
+          );
+      }
+    } catch (err) {
+      fail(err);
+    }
+  });
+
+knowledge
+  .command("clean")
+  .description("Remove temp files, stale index cache, and optionally dead nodes")
+  .argument("[dir]", "repository root", ".")
+  .option("--write", "apply the deletions")
+  .option("--rejected", "also delete nodes with status rejected")
+  .option("--deprecated", "also delete nodes with status deprecated")
+  .option("--all", "delete every node, _ guidance file, and index file; keep template.md")
+  .option("--json", "machine-readable output")
+  .action(
+    async (
+      dir: string,
+      opts: {
+        write?: boolean;
+        rejected?: boolean;
+        deprecated?: boolean;
+        all?: boolean;
+        json?: boolean;
+      },
+    ) => {
+      try {
+        const session = await sessionFor(dir);
+        const plan = await session.cleanKnowledge({
+          write: opts.write,
+          rejected: opts.rejected,
+          deprecated: opts.deprecated,
+          all: opts.all,
+        });
+        if (opts.json) ok(plan);
+        else {
+          const list = (label: string, values: string[]) => {
+            process.stdout.write(`${label}: ${values.length}\n`);
+            for (const value of values) process.stdout.write(`  ${value}\n`);
+          };
+          list("temp files", plan.tempFiles);
+          list("empty directories", plan.emptyDirs);
+          list("rejected nodes", plan.rejected);
+          list("deprecated nodes", plan.deprecated);
+          list("all knowledge", plan.all);
+          process.stdout.write(`index cache: ${plan.cache ? "yes" : "no"}\n`);
+          if (!opts.write) process.stdout.write("Preview only. Re-run with --write.\n");
+          else process.stdout.write(`removed ${plan.written.length} paths\n`);
+        }
+      } catch (err) {
+        fail(err);
+      }
+    },
+  );
 
 knowledge
   .command("comment")

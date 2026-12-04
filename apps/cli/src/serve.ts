@@ -150,6 +150,18 @@ async function handle(request: Request): Promise<unknown> {
       return session.proposeNode(params as NodeProposal);
     case "initKnowledge":
       return session.initKnowledge((params as { template?: string } | undefined)?.template);
+    case "testAiConnection":
+      return session.testAiConnection(
+        params as
+          | { provider?: string; model?: string; baseUrl?: string; enabled?: boolean }
+          | undefined,
+      );
+    case "cleanKnowledge":
+      return session.cleanKnowledge(
+        params as
+          | { write?: boolean; rejected?: boolean; deprecated?: boolean; all?: boolean }
+          | undefined,
+      );
     case "aiSettings":
       return session.aiSettings();
     case "saveAiSettings":
@@ -158,10 +170,26 @@ async function handle(request: Request): Promise<unknown> {
       );
     case "discoverAi":
       return session.discoverAi();
+    case "knowledgeAgentProgress":
+      return session.knowledgeAgentProgress();
+    case "knowledgeAgent":
+      return session.knowledgeAgent(params as { write?: boolean; maxNodes?: number } | undefined);
     case "aiKnowledgeInit":
       return session.aiKnowledgeInit(
         params as { write?: boolean; maxComponents?: number; maxDrafts?: number } | undefined,
       );
+    case "knowledgeTemplates":
+      return session.knowledgeTemplates();
+    case "saveKnowledgeTemplate":
+      return session.saveKnowledgeTemplate(
+        params as { id: string; name: string; description: string; template: string },
+      );
+    case "deleteKnowledgeTemplate":
+      return session.deleteKnowledgeTemplate((params as { id: string }).id);
+    case "knowledgePrompts":
+      return session.knowledgePrompts();
+    case "saveKnowledgePrompts":
+      return session.saveKnowledgePrompts(params as { outline: string; node: string });
     case "knowledgeTree":
       return session.knowledgeTree();
     case "acceptKnowledgeNode":

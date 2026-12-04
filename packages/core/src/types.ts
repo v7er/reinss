@@ -1,19 +1,26 @@
 import type {
+  AiConnectionTest,
+  AiProvider,
   AiSettings,
   CoverageItem,
   KnowledgeAcceptInput,
+  KnowledgeAgentProgress,
+  KnowledgeAgentResult,
   KnowledgeAiResult,
   KnowledgeBootstrapResult,
+  KnowledgeCleanPlan,
   KnowledgeCommentThread,
   KnowledgeContextPack,
   KnowledgeMigrationResult,
   KnowledgeNode,
   KnowledgeNodeInput,
+  KnowledgePrompts,
   KnowledgeQuery,
   KnowledgeQueryResult,
   KnowledgeSaveResult,
+  KnowledgeTemplateInfo,
+  KnowledgeTemplateInput,
   KnowledgeTree,
-  LocalAiProvider,
 } from "./tree.js";
 
 export const contractVersion = 1 as const;
@@ -617,18 +624,37 @@ export interface ReinsApi {
   proposeNode(input: NodeProposal): Promise<NodeProposalResult>;
   initKnowledge(template?: string): Promise<{ created: string[]; kept: boolean }>;
   aiSettings(): Promise<AiSettings>;
+  testAiConnection(input?: {
+    provider?: string | null;
+    model?: string | null;
+    baseUrl?: string | null;
+    enabled?: boolean;
+  }): Promise<AiConnectionTest>;
+  knowledgeTemplates(): Promise<KnowledgeTemplateInfo[]>;
+  saveKnowledgeTemplate(input: KnowledgeTemplateInput): Promise<KnowledgeTemplateInfo[]>;
+  deleteKnowledgeTemplate(id: string): Promise<KnowledgeTemplateInfo[]>;
+  knowledgePrompts(): Promise<KnowledgePrompts>;
+  saveKnowledgePrompts(input: { outline: string; node: string }): Promise<KnowledgePrompts>;
+  cleanKnowledge(req?: {
+    write?: boolean;
+    rejected?: boolean;
+    deprecated?: boolean;
+    all?: boolean;
+  }): Promise<KnowledgeCleanPlan>;
   saveAiSettings(input: {
     enabled: boolean;
     provider?: string | null;
     model?: string | null;
     baseUrl?: string | null;
   }): Promise<AiSettings>;
-  discoverAi(): Promise<LocalAiProvider[]>;
+  discoverAi(): Promise<AiProvider[]>;
   aiKnowledgeInit(req?: {
     write?: boolean;
     maxComponents?: number;
     maxDrafts?: number;
   }): Promise<KnowledgeAiResult>;
+  knowledgeAgent(req?: { write?: boolean; maxNodes?: number }): Promise<KnowledgeAgentResult>;
+  knowledgeAgentProgress(): Promise<KnowledgeAgentProgress>;
   knowledgeTree(): Promise<KnowledgeTree>;
   knowledgeNode(address: string): Promise<KnowledgeNode>;
   saveKnowledgeNode(input: KnowledgeNodeInput): Promise<KnowledgeSaveResult>;

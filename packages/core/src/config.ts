@@ -43,7 +43,12 @@ export const configSchema = z.object({
       model: z.string().nullable().default(null),
       baseUrl: z.string().nullable().default(null),
     })
-    .default({ enabled: false, provider: null, model: null, baseUrl: null }),
+    .default({
+      enabled: false,
+      provider: null,
+      model: null,
+      baseUrl: null,
+    }),
   ui: z.object({ theme: z.enum(["light", "dark", "system"]).default("system") }).default({
     theme: "system",
   }),

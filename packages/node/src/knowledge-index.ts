@@ -262,7 +262,8 @@ export async function saveKnowledgeNode(
   if (layer && !tree.tree.template.layers.some((item) => item.name === layer)) {
     throw new ReinsError("LAYER_UNDECLARED", `Layer "${layer}" is not declared in template.md.`);
   }
-  if (!layer) {
+  // Root files are allowed: the IDE can create a note at the knowledge root.
+  if (!layer && address.includes("/")) {
     throw new ReinsError(
       "LAYER_UNDECLARED",
       `Node address "${address}" matches no layer glob in template.md.`,
@@ -302,7 +303,7 @@ export async function saveKnowledgeNode(
     tags: input.tags ?? existing?.tags ?? [],
     links,
     component,
-    layer,
+    ...(layer ? { layer } : {}),
     ...((input.boundary ?? existing?.boundary) ? { boundary: true } : {}),
     ...(component && tree.tree.components.find((item) => item.path === component)?.code
       ? { code: tree.tree.components.find((item) => item.path === component)?.code }

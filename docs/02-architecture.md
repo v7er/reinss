@@ -216,7 +216,15 @@ Transport mapping:
 | `knowledgeCoverage` | `reins knowledge coverage` | `knowledgeCoverage` | `reins_knowledge_coverage` |
 | `bootstrapKnowledge` | `reinss knowledge init --from-code` | `bootstrapKnowledge` | not exposed |
 | `aiKnowledgeInit` | `reinss knowledge init --from-code --ai` | `aiKnowledgeInit` | not exposed |
-| `migrateKnowledge` | `reins knowledge migrate` | `migrateKnowledge` | not exposed |
+| `knowledgeAgent` | `reinss knowledge agent` | not exposed | not exposed |
+| `migrateKnowledge` | `reinss knowledge migrate` | `migrateKnowledge` | not exposed |
+| `cleanKnowledge` | `reinss knowledge clean` | `cleanKnowledge` | not exposed |
+| `knowledgeTemplates` | `reinss knowledge init` consults them | `knowledgeTemplates` | not exposed |
+| `saveKnowledgeTemplate` | Settings only | `saveKnowledgeTemplate` | not exposed |
+| `deleteKnowledgeTemplate` | Settings only | `deleteKnowledgeTemplate` | not exposed |
+| `knowledgePrompts` | `reinss knowledge agent` uses them | `knowledgePrompts` | not exposed |
+| `saveKnowledgePrompts` | Settings only | `saveKnowledgePrompts` | not exposed |
+| `testAiConnection` | Settings only | `testAiConnection` | not exposed |
 | `knowledgeComments` | `reins knowledge comment` | `knowledgeComments` | not exposed |
 | `addKnowledgeComment` | `reins knowledge comment --body` | `addKnowledgeComment` | not exposed |
 | `check` | `reins check` | `check` | `reins_check` |
@@ -261,6 +269,7 @@ Rules:
 - `openspec/` is read-only. Reins imports it as knowledge and never writes to it.
 - No second graph store. Reins never copies `graft/` into SQLite, JSON, or memory-mapped files of its own. Graph slices are computed per request and cached only in memory for the process lifetime.
 - A deleted `.cache` must produce a correct app with a slower first query. This is tested.
+- Surfaces keep the last page in the renderer per repository and filter for 10 seconds. Revisiting the tool paints from that cache without a request; a 10 second poll refreshes it. The poll reuses the disk cache on a clean tree and rescans a dirty tree.
 - Config is JSON. Knowledge frontmatter is YAML. Do not add a second YAML config surface.
 - Knowledge folders are components. Node identity is the address, the directory is the component, and `type` lives in frontmatter.
 

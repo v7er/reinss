@@ -11,7 +11,6 @@ import fg from "fast-glob";
 import matter from "gray-matter";
 import { codeAreas } from "./knowledge-tree.js";
 import { resolveWithinRoot, writeAtomic } from "./paths.js";
-import type { TrailAdapter } from "./trail.js";
 
 const SKIP_AREAS = new Set([
   "node_modules",
@@ -91,19 +90,8 @@ async function countSources(root: string, codePath: string): Promise<number> {
 export async function planKnowledgeBootstrap(
   root: string,
   knowledgeDir: string,
-  trail: TrailAdapter,
   maxComponents = DEFAULT_CAP,
 ): Promise<{ plan: KnowledgeBootstrapPlan; template: KnowledgeTemplate | null }> {
-  try {
-    const status = await trail.status();
-    if (status.nodes === 0) throw new Error("no nodes");
-  } catch {
-    throw new ReinsError(
-      "GRAPH_MISSING",
-      "A Trail graph is required. Run `trail build` before a knowledge bootstrap.",
-    );
-  }
-
   const cap = Math.min(Math.max(maxComponents, 1), 200);
   const areas = await codeAreas(root);
   const plan: KnowledgeBootstrapPlan = {

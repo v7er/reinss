@@ -8,6 +8,7 @@ export interface ReinsProviderProps {
   client: ReinsClient;
   theme?: "light" | "dark" | "system";
   version?: number;
+  repoRoot?: string;
   onNavigate?: (target: NavigationTarget) => void;
   children: ReactNode;
 }
@@ -16,6 +17,7 @@ export function ReinsProvider({
   client,
   theme = "light",
   version = 0,
+  repoRoot,
   onNavigate,
   children,
 }: ReinsProviderProps) {
@@ -31,7 +33,13 @@ export function ReinsProvider({
   return (
     <MantineProvider theme={reinsTheme} defaultColorScheme={theme === "system" ? "auto" : theme}>
       <ReinsContext.Provider
-        value={{ client, theme, dataVersion, ...(onNavigate ? { onNavigate } : {}) }}
+        value={{
+          client,
+          theme,
+          dataVersion,
+          ...(repoRoot ? { repoRoot } : {}),
+          ...(onNavigate ? { onNavigate } : {}),
+        }}
       >
         <div className="reins-root">{children}</div>
       </ReinsContext.Provider>

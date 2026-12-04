@@ -8,13 +8,17 @@ export interface AsyncState<T> {
   reload: () => void;
 }
 
-export function useAsync<T>(load: () => Promise<T>, deps: unknown[]): AsyncState<T> {
-  const [data, setData] = useState<T | null>(null);
+export function useAsync<T>(
+  load: () => Promise<T>,
+  deps: unknown[],
+  initial: T | null = null,
+): AsyncState<T> {
+  const [data, setData] = useState<T | null>(initial);
   const [error, setError] = useState<Error | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(initial === null);
   const [nonce, setNonce] = useState(0);
   const version = useContext(ReinsContext)?.dataVersion ?? 0;
-  const hasData = useRef(false);
+  const hasData = useRef(initial !== null);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: caller supplies the dependency list
   useEffect(() => {

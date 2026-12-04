@@ -25,10 +25,10 @@ The system SHALL create `.reins/` config, the knowledge template, and the knowle
 - **AND** no file outside `.reins/knowledge/` changes
 - **AND** no commit is made
 
-#### Scenario: No graph for bootstrap
+#### Scenario: Bootstrap without a graph
 
 - **WHEN** `--from-code` runs without a Trail graph
-- **THEN** the command exits `2` with `GRAPH_MISSING`
+- **THEN** the command plans components from the repository filesystem
 - **AND** it does not build a graph
 
 ### Requirement: Expose operations over MCP

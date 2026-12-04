@@ -56,7 +56,7 @@ Do the phases in order; each phase leaves a verifiable state.
 - [ ] 6.1 Implement the component planner over the Trail graph: packages, source directories, clusters, caps, skip rules. Verify: `pnpm vitest run packages/node`
 - [ ] 6.2 Emit the plan with every path, every node, and every skip reason; preview by default. Verify: `node apps/cli/dist/main.js knowledge init --from-code --dry-run` on the fixture repo.
 - [ ] 6.3 Write only `proposed` nodes with observed facts and a TODO marker, never outside `.reins/knowledge/`. Verify: fixture run plus `git status --porcelain` review.
-- [ ] 6.4 Return `GRAPH_MISSING` and the bootstrap cap error. Verify: `pnpm test`
+- [ ] 6.4 Return the bootstrap cap error when the plan is truncated, and keep the bootstrap usable without a Trail graph. Verify: `pnpm test`
 
 ## 7. Sync coverage
 

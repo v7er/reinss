@@ -9,6 +9,7 @@
   --reins-muted: #666666;
   --reins-hairline: #e6e6e6;
   --reins-hairline-strong: #b3b3b3;
+  --reins-edge: color-mix(in srgb, var(--reins-ink) 20%, transparent);
   --reins-soft: #fff2d0;
   --reins-accent: #111111;
   --reins-material: color-mix(in srgb, var(--reins-surface) 78%, transparent);
@@ -162,6 +163,45 @@
 }
 
 .reins-row-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-weight: 550;
+}
+
+.reins-tree-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 24px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 5px;
+  padding: 3px 6px;
+  color: inherit;
+}
+
+.reins-tree-row:hover {
+  background: var(--reins-soft);
+}
+
+.reins-tree-row[aria-current="true"],
+.reins-tree-row[data-active="true"] {
+  background: color-mix(in srgb, var(--mantine-color-blue-5) 16%, transparent);
+}
+
+.reins-tree-row .reins-row-main {
+  flex: 1;
+  min-width: 0;
+  gap: 5px;
+  font-weight: 450;
+}
+
+.reins-tree-row[aria-expanded="true"] .reins-row-main {
   font-weight: 550;
 }
 
@@ -556,13 +596,157 @@
   max-height: 560px;
 }
 
+.reins-markdown {
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.reins-markdown > :first-child {
+  margin-top: 0;
+}
+
+.reins-markdown h1,
+.reins-markdown h2,
+.reins-markdown h3,
+.reins-markdown h4 {
+  margin: 16px 0 6px;
+  line-height: 1.3;
+}
+
+.reins-markdown h1 {
+  font-size: 20px;
+}
+
 .reins-markdown h2 {
   font-size: 17px;
+}
+
+.reins-markdown h3 {
+  font-size: 15px;
+}
+
+.reins-markdown p,
+.reins-markdown ul,
+.reins-markdown ol,
+.reins-markdown blockquote,
+.reins-markdown table {
   margin: 8px 0;
 }
 
-.reins-markdown {
-  font-size: 13px;
+.reins-markdown ul,
+.reins-markdown ol {
+  padding-left: 20px;
+}
+
+.reins-markdown li {
+  margin: 2px 0;
+}
+
+.reins-markdown blockquote {
+  border-left: 3px solid var(--reins-hairline-strong);
+  padding: 2px 12px;
+  color: var(--mantine-color-dimmed);
+  background: color-mix(in srgb, var(--reins-paper-2) 40%, transparent);
+  border-radius: 0 8px 8px 0;
+}
+
+.reins-markdown a {
+  color: var(--mantine-color-anchor);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.reins-md-inline {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 12px;
+  background: var(--reins-paper-2);
+  border: 1px solid var(--reins-hairline);
+  border-radius: 5px;
+  padding: 1px 4px;
+}
+
+.reins-md-code {
+  border: 1px solid var(--reins-hairline);
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 10px 0;
+  background: var(--reins-surface);
+}
+
+.reins-md-code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 8px;
+  border-bottom: 1px solid var(--reins-hairline);
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 10px;
+  color: var(--mantine-color-dimmed);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.reins-md-code pre {
+  margin: 0;
+  padding: 10px 12px;
+  overflow: auto;
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.reins-md-code pre code {
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+.reins-md-table {
+  overflow-x: auto;
+  border: 1px solid var(--reins-hairline);
+  border-radius: 10px;
+}
+
+.reins-markdown table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 12px;
+}
+
+.reins-markdown th,
+.reins-markdown td {
+  border-bottom: 1px solid var(--reins-hairline);
+  border-right: 1px solid var(--reins-hairline);
+  padding: 6px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.reins-markdown th:last-child,
+.reins-markdown td:last-child {
+  border-right: 0;
+}
+
+.reins-markdown tr:last-child td {
+  border-bottom: 0;
+}
+
+.reins-markdown thead th {
+  background: var(--reins-paper-2);
+  font-weight: 650;
+}
+
+.reins-md-image {
+  max-width: 100%;
+  border-radius: 8px;
+  border: 1px solid var(--reins-hairline);
+}
+
+.reins-markdown hr {
+  border: 0;
+  border-top: 1px solid var(--reins-hairline);
+  margin: 14px 0;
 }
 
 .reins-git-tree {
@@ -637,4 +821,20 @@
     border-left: 0;
     border-top: 1px solid var(--reins-hairline);
   }
+}
+
+@keyframes reins-merge-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--mantine-color-teal-5) 55%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--mantine-color-teal-5) 0%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--mantine-color-teal-5) 0%, transparent);
+  }
+}
+
+.reins-merge-handle {
+  animation: reins-merge-pulse 1.8s ease-out infinite;
 }

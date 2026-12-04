@@ -4,12 +4,14 @@ import {
   type CheckItem,
   type CoverageItem,
   type KnowledgeComponent,
+  type KnowledgeEdge,
   type KnowledgeNode,
   type KnowledgeTemplate,
   type KnowledgeTree,
   type KnowledgeTreeNode,
   layerFor,
   layerIssue,
+  linkTarget,
   parseAliases,
   parseTemplate,
   templateConflicts,
@@ -309,6 +311,26 @@ export async function loadKnowledgeTree(root: string, knowledgeDir: string): Pro
     });
   }
 
+  const edges: KnowledgeEdge[] = [];
+  const seenEdges = new Set<string>();
+  for (const node of nodes) {
+    for (const link of node.links) {
+      const target = linkTarget(link);
+      if (target.kind !== "node") continue;
+      const resolved = loaded.byId.get(target.value) ?? loaded.byAddress.get(target.value);
+      if (!resolved || resolved.address === node.address) continue;
+      const id = `${node.address}->${resolved.address}:${link.rel}`;
+      if (seenEdges.has(id)) continue;
+      seenEdges.add(id);
+      edges.push({
+        id,
+        source: node.address,
+        target: resolved.address,
+        rel: link.rel,
+      });
+    }
+  }
+
   const tree: KnowledgeTree = {
     template,
     nodes: nodes.map(
@@ -329,8 +351,14 @@ export async function loadKnowledgeTree(root: string, knowledgeDir: string): Pro
         linkCount: node.linkCount,
         backlinkCount: node.backlinkCount,
         guidance: node.guidance,
+        excerpt: node.body
+          .replace(/[#*`>_]/g, " ")
+          .replace(/\s+/g, " ")
+          .trim()
+          .slice(0, 160),
       }),
     ),
+    edges,
     components,
     guidance: [...guidanceByDir.entries()].flatMap(([component, paths]) =>
       paths.map((file) => ({ path: file, component })),

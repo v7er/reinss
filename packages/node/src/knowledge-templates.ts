@@ -1,5 +1,10 @@
 import { promises as fs } from "node:fs";
-import { ReinsError } from "@reinss/core";
+import {
+  type KnowledgeTemplateInfo,
+  type KnowledgeTemplateInput,
+  parseTemplate,
+  ReinsError,
+} from "@reinss/core";
 import { resolveWithinRoot, writeAtomic } from "./paths.js";
 
 export interface KnowledgeTemplatePreset {
@@ -93,36 +98,46 @@ export const knowledgeTemplatePresets: KnowledgeTemplatePreset[] = [
   {
     id: "c4",
     name: "C4 architecture",
-    description: "C4 levels for architecture, plus code-ownership components.",
+    description: "Four C4 levels, one folder per level, plus the proposal inbox.",
     template: doc({
       title: "Knowledge template: C4",
       intro:
-        "Architecture is described at four C4 levels, and code ownership stays under components. Each C4 node names the level in its title, for example `Container: billing service`.",
+        "Four C4 levels, one folder per level. Level 1 zooms out to the system and its users. Each deeper level zooms into one box of the level above. Inbox is not a C4 level; it holds proposals.",
       layers: [
-        ["context", "architecture/context/**", "Level 1: the system, its users, and other systems"],
-        ["container", "architecture/containers/**", "Level 2: deployable units and data stores"],
-        ["component", "architecture/components/**", "Level 3: components inside a container"],
-        ["code", "architecture/code/**", "Level 4: classes and modules that matter"],
-        ["ownership", "components/**", "One directory per code component the team owns"],
-        ["inbox", "inbox/**", "Proposals waiting for a human decision"],
+        [
+          "context",
+          "1-context/**",
+          "Level 1 System Context: the system, its users, and external systems",
+        ],
+        [
+          "container",
+          "2-container/**",
+          "Level 2 Container: independently runnable apps, APIs, and data stores",
+        ],
+        [
+          "component",
+          "3-component/**",
+          "Level 3 Component: modules inside one container and how they connect",
+        ],
+        [
+          "code",
+          "4-code/**",
+          "Level 4 Code: implementation detail worth a diagram, ideally generated",
+        ],
+        ["inbox", "inbox/**", "Proposals waiting for a human decision, not a C4 level"],
       ],
       rules: [
-        "Do not skip a level. A container node links to its context node.",
-        "A code node exists only when the detail changes a decision; the code is the code.",
-        "A component node states the contract, not the implementation.",
-        "Prefer a decision that names the alternative it ruled out.",
+        "One folder per level. Do not skip a level: a component links up to its container, a container links up to the system context.",
+        "Level 1 names the persons, the system, and external systems. No internal modules here.",
+        "Level 2 lists deployable containers, not Docker containers. A web app, API, worker, and database are containers.",
+        "Level 3 lists components inside one container: auth, payment, product, user.",
+        "Level 4 exists only where a class or module diagram changes a decision. The code is the source.",
+        "Name the level in the title, for example `Container: billing API`.",
       ],
       extra:
-        "## C4 links\n\nUse `rel: depends_on` between levels and `rel: implements` from a C4 node to the ownership node.",
+        "## C4 links\n\nUse `rel: depends_on` between levels and `rel: implements` from a deeper level to the box it describes.",
     }),
-    directories: [
-      "architecture/context",
-      "architecture/containers",
-      "architecture/components",
-      "architecture/code",
-      "components",
-      "inbox",
-    ],
+    directories: ["1-context", "2-container", "3-component", "4-code", "inbox"],
   },
   {
     id: "domain",
@@ -159,10 +174,164 @@ export function getKnowledgeTemplatePreset(id: string): KnowledgeTemplatePreset 
   return preset;
 }
 
+interface StoredTemplate {
+  name: string;
+  description: string;
+  template: string;
+}
+
+const CUSTOM_DIR = "_templates";
+
+function customPath(knowledgeDir: string, id: string): string {
+  return `${knowledgeDir}/${CUSTOM_DIR}/${id}.json`;
+}
+
+function deriveDirectories(templateText: string): string[] {
+  const parsed = parseTemplate(templateText);
+  if (!parsed.template) return [];
+  const directories = new Set<string>();
+  for (const layer of parsed.template.layers) {
+    const prefix = layer.glob.split("*")[0]?.replace(/\/$/, "");
+    if (prefix) directories.add(prefix);
+  }
+  return [...directories];
+}
+
+export async function listKnowledgeTemplates(
+  root: string,
+  knowledgeDir: string,
+): Promise<KnowledgeTemplateInfo[]> {
+  const builtins: KnowledgeTemplateInfo[] = knowledgeTemplatePresets.map((preset) => ({
+    id: preset.id,
+    name: preset.name,
+    description: preset.description,
+    builtin: true,
+    layers: parseTemplate(preset.template).template?.layers.length ?? 0,
+    template: preset.template,
+  }));
+  const custom: KnowledgeTemplateInfo[] = [];
+  try {
+    const directory = resolveWithinRoot(root, `${knowledgeDir}/${CUSTOM_DIR}`);
+    const entries = await fs.readdir(directory);
+    for (const entry of entries) {
+      if (!entry.endsWith(".json")) continue;
+      const id = entry.slice(0, -5);
+      try {
+        const stored = JSON.parse(
+          await fs.readFile(resolveWithinRoot(root, customPath(knowledgeDir, id)), "utf8"),
+        ) as StoredTemplate;
+        const layers = parseTemplate(stored.template).template?.layers.length ?? 0;
+        custom.push({
+          id,
+          name: stored.name,
+          description: stored.description,
+          builtin: false,
+          layers,
+          template: stored.template,
+        });
+      } catch {
+        // skip an unreadable custom template
+      }
+    }
+  } catch {
+    // no custom templates
+  }
+  return [...builtins, ...custom.sort((left, right) => left.name.localeCompare(right.name))];
+}
+
+export async function resolveKnowledgeTemplate(
+  root: string,
+  knowledgeDir: string,
+  id: string,
+): Promise<{
+  id: string;
+  name: string;
+  description: string;
+  template: string;
+  directories: string[];
+}> {
+  const builtin = knowledgeTemplatePresets.find((preset) => preset.id === id);
+  if (builtin) {
+    return {
+      id: builtin.id,
+      name: builtin.name,
+      description: builtin.description,
+      template: builtin.template,
+      directories: builtin.directories,
+    };
+  }
+  try {
+    const stored = JSON.parse(
+      await fs.readFile(resolveWithinRoot(root, customPath(knowledgeDir, id)), "utf8"),
+    ) as StoredTemplate;
+    return {
+      id,
+      name: stored.name,
+      description: stored.description,
+      template: stored.template,
+      directories: deriveDirectories(stored.template),
+    };
+  } catch {
+    throw new ReinsError(
+      "INVALID_INPUT",
+      `Unknown template "${id}". Built-in: ${knowledgeTemplatePresets.map((item) => item.id).join(", ")}.`,
+    );
+  }
+}
+
+export async function saveKnowledgeTemplate(
+  root: string,
+  knowledgeDir: string,
+  input: KnowledgeTemplateInput,
+): Promise<KnowledgeTemplateInfo[]> {
+  if (!/^[a-z][a-z0-9-]{1,40}$/.test(input.id)) {
+    throw new ReinsError(
+      "INVALID_INPUT",
+      "Template id must be lowercase letters, digits, and hyphens, 2 to 41 characters.",
+    );
+  }
+  if (knowledgeTemplatePresets.some((preset) => preset.id === input.id)) {
+    throw new ReinsError("INVALID_INPUT", `"${input.id}" is a built-in template.`);
+  }
+  if (!input.name.trim() || !input.description.trim()) {
+    throw new ReinsError("INVALID_INPUT", "A template needs a name and a description.");
+  }
+  const parsed = parseTemplate(input.template);
+  if (!parsed.template || parsed.errors.length > 0) {
+    throw new ReinsError(
+      "INVALID_INPUT",
+      parsed.errors.map((issue) => issue.message).join("; ") || "Invalid template.",
+    );
+  }
+  const stored: StoredTemplate = {
+    name: input.name.trim().slice(0, 80),
+    description: input.description.trim().slice(0, 240),
+    template: input.template,
+  };
+  await writeAtomic(
+    root,
+    customPath(knowledgeDir, input.id),
+    `${JSON.stringify(stored, null, 2)}\n`,
+  );
+  return listKnowledgeTemplates(root, knowledgeDir);
+}
+
+export async function deleteKnowledgeTemplate(
+  root: string,
+  knowledgeDir: string,
+  id: string,
+): Promise<KnowledgeTemplateInfo[]> {
+  if (knowledgeTemplatePresets.some((preset) => preset.id === id)) {
+    throw new ReinsError("INVALID_INPUT", `"${id}" is a built-in template.`);
+  }
+  await fs.rm(resolveWithinRoot(root, customPath(knowledgeDir, id)), { force: true });
+  return listKnowledgeTemplates(root, knowledgeDir);
+}
+
 export async function applyKnowledgeTemplate(
   root: string,
   knowledgeDir: string,
-  preset: KnowledgeTemplatePreset,
+  preset: { template: string; directories: string[] },
 ): Promise<{ created: string[]; kept: boolean }> {
   const created: string[] = [];
   const templatePath = `${knowledgeDir}/template.md`;

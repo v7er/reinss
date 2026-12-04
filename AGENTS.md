@@ -109,11 +109,13 @@ For a code change:
 
 ## Skills
 
-Project skills live in `.agents/skills/`. Four exist now:
+Project skills live in `.agents/skills/`. Six exist now:
 
 - `reins-context`: query the graph before reading code.
 - `reins-decision`: record a decision or constraint as a proposed node.
 - `reins-knowledge`: ask the knowledge tree for product intent and local rules before reading code.
+- `reins-api-knowledge`: build a C4 knowledge base for a backend from markdown and OpenAPI.
+- `reins-knowledge-loop`: one seed plus repeated AI rounds that build business nodes and report gaps.
 - `openspec-init`: initialize OpenSpec as the project knowledge base in a new project.
 
 The remaining skills are specified in [06](docs/06-ai-harness.md#31-catalog) and are written at the start of their phase.

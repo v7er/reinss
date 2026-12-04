@@ -19,6 +19,13 @@ const IGNORED_SEGMENTS = new Set([
   ".cargo-target",
   ".cargo-home",
   ".swift-cache",
+  ".docker",
+  ".venv",
+  "venv",
+  "vendor",
+  "__pycache__",
+  ".pytest_cache",
+  "logs",
 ]);
 
 function isIgnored(relative: string): boolean {

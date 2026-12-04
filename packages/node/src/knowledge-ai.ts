@@ -13,7 +13,6 @@ import { loadKnowledgeTree } from "./knowledge-tree.js";
 import { resolveWithinRoot, writeAtomic } from "./paths.js";
 
 const MAX_PROMPT_CHARS = 24_000;
-const MAX_SPEC_CHARS = 1_500;
 const MAX_DRAFTS = 30;
 
 const TYPES: NodeType[] = ["spec", "decision", "constraint", "howto", "question"];
@@ -34,39 +33,96 @@ export interface AiInitResult {
   skipped: string[];
 }
 
-async function specContext(root: string): Promise<string[]> {
-  const files = await fg(
-    [
-      "openspec/specs/**/spec.md",
-      "openspec/changes/**/proposal.md",
-      "openspec/changes/**/design.md",
-      "README.md",
+const MARKDOWN_PRIORITY = ["AGENTS.md", "README.md", "ARCHITECTURE.md"];
+
+export async function markdownContext(root: string): Promise<{
+  blocks: string[];
+  files: number;
+  chars: number;
+}> {
+  const files = await fg(["**/*.md"], {
+    cwd: root,
+    onlyFiles: true,
+    ignore: [
+      "**/node_modules/**",
+      "**/.git/**",
+      "**/.reins/**",
+      "**/graft/**",
+      "**/dist/**",
+      "**/build/**",
+      "**/coverage/**",
+      "**/legacy/**",
+      "**/.trail/**",
+      "**/.docker/**",
+      "**/target/**",
+      "**/vendor/**",
     ],
-    { cwd: root, onlyFiles: true, ignore: ["**/node_modules/**"] },
+  });
+  const rank = (file: string): number => {
+    const base = file.split("/").pop() ?? file;
+    if (MARKDOWN_PRIORITY.includes(base)) return MARKDOWN_PRIORITY.indexOf(base);
+    if (file.startsWith("openspec/")) return 10;
+    if (file.startsWith("docs/")) return 20;
+    return 30;
+  };
+  const ordered = files.sort(
+    (left, right) => rank(left) - rank(right) || left.localeCompare(right),
   );
-  const out: string[] = [];
-  let used = 0;
-  for (const file of files.sort().slice(0, 16)) {
+  const blocks: string[] = [];
+  let chars = 0;
+  for (const file of ordered.slice(0, 40)) {
     try {
       const text = await fs.readFile(resolveWithinRoot(root, file), "utf8");
-      const slice = text.slice(0, MAX_SPEC_CHARS).trim();
+      const slice = text.slice(0, 2_500).trim();
       if (!slice) continue;
       const block = `### ${file}\n${slice}`;
-      if (used + block.length > 12_000) break;
-      used += block.length;
-      out.push(block);
+      if (chars + block.length > 24_000) break;
+      chars += block.length;
+      blocks.push(block);
     } catch {
       // skip unreadable context
     }
   }
-  return out;
+  return { blocks, files: blocks.length, chars };
+}
+
+export async function openapiContext(root: string): Promise<{ blocks: string[]; files: number }> {
+  const files = await fg(
+    ["**/{openapi,swagger}*.{yaml,yml,json}", "**/*openapi*.{yaml,yml,json}"],
+    {
+      cwd: root,
+      onlyFiles: true,
+      ignore: ["**/node_modules/**", "**/.git/**", "**/graft/**", "**/dist/**", "**/legacy/**"],
+    },
+  );
+  const blocks: string[] = [];
+  let chars = 0;
+  for (const file of files.sort().slice(0, 4)) {
+    try {
+      const text = await fs.readFile(resolveWithinRoot(root, file), "utf8");
+      const slice = text.slice(0, 4_000).trim();
+      if (!slice) continue;
+      const block = `### ${file}\n${slice}`;
+      if (chars + block.length > 8_000) break;
+      chars += block.length;
+      blocks.push(block);
+    } catch {
+      // skip unreadable spec
+    }
+  }
+  return { blocks, files: blocks.length };
 }
 
 export async function buildKnowledgePrompt(
   root: string,
   plan: KnowledgeBootstrapPlan,
   templateRaw: string,
-): Promise<{ prompt: string; promptChars: number }> {
+): Promise<{
+  prompt: string;
+  promptChars: number;
+  markdownFiles: number;
+  openapiFiles: number;
+}> {
   const components = plan.components
     .slice(0, 40)
     .map(
@@ -75,8 +131,11 @@ export async function buildKnowledgePrompt(
           component.entry ? ` | entry: ${component.entry}` : ""
         }`,
     );
-  const specs = await specContext(root);
+  const markdown = await markdownContext(root);
+  const openapi = await openapiContext(root);
   const prompt = `You write project knowledge for a repository. Return ONLY a JSON array, no prose.
+
+FIRST RULE: read and understand every markdown document below before writing a single node. They hold the project vision, architecture, and rules. Then use the OpenAPI excerpts, when present, as the API contract.
 
 Each item:
 {"component":"components/<slug>","title":"1 to 120 chars","type":"spec|decision|constraint|howto|question","body":"markdown, 1 to 3 short paragraphs","tags":["lowercase"]}
@@ -94,10 +153,85 @@ ${templateRaw.slice(0, 2_000)}
 Components:
 ${components.join("\n")}
 
-Context:
-${specs.join("\n\n")}
+Markdown documents (${markdown.files} files):
+${markdown.blocks.join("\n\n")}
+
+OpenAPI contracts (${openapi.files} files):
+${openapi.blocks.join("\n\n") || "(none found)"}
 `;
-  return { prompt: prompt.slice(0, MAX_PROMPT_CHARS), promptChars: prompt.length };
+  return {
+    prompt: prompt.slice(0, MAX_PROMPT_CHARS),
+    promptChars: prompt.length,
+    markdownFiles: markdown.files,
+    openapiFiles: openapi.files,
+  };
+}
+
+function repairJson(value: string): string {
+  return value
+    .replace(/^[\s\S]*?```(?:json)?\s*/i, "")
+    .replace(/```[\s\S]*$/, "")
+    .replace(/,\s*([}\]])/g, "$1")
+    .trim();
+}
+
+function arrayFrom(value: unknown): unknown[] | null {
+  if (Array.isArray(value)) return value;
+  if (value && typeof value === "object") {
+    for (const key of ["nodes", "items", "drafts", "data", "result"]) {
+      const candidate = (value as Record<string, unknown>)[key];
+      if (Array.isArray(candidate)) return candidate;
+    }
+  }
+  return null;
+}
+
+/** Models wrap JSON in prose, fences, or an object. Accept the common shapes. */
+export function extractAiJson(text: string): unknown[] {
+  const candidates: string[] = [text.trim()];
+  const fenced = [...text.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)].map((match) =>
+    (match[1] ?? "").trim(),
+  );
+  candidates.push(...fenced);
+  const trimmed = text.trim();
+  const startArray = trimmed.indexOf("[");
+  const endArray = trimmed.lastIndexOf("]");
+  if (startArray >= 0 && endArray > startArray) {
+    candidates.push(trimmed.slice(startArray, endArray + 1));
+  }
+  const startObject = trimmed.indexOf("{");
+  const endObject = trimmed.lastIndexOf("}");
+  if (startObject >= 0 && endObject > startObject) {
+    candidates.push(trimmed.slice(startObject, endObject + 1));
+  }
+  for (const candidate of candidates) {
+    if (!candidate) continue;
+    for (const attempt of [candidate, repairJson(candidate)]) {
+      try {
+        const array = arrayFrom(JSON.parse(attempt));
+        if (array) return array;
+      } catch {
+        // try the next shape
+      }
+    }
+  }
+  // A model may return one object per line.
+  const lines = trimmed.split(/\r?\n/).filter((line) => line.trim().startsWith("{"));
+  if (lines.length > 1) {
+    try {
+      const objects = lines.map((line) => JSON.parse(repairJson(line)) as unknown);
+      if (objects.length) return objects;
+    } catch {
+      // fall through
+    }
+  }
+  const preview = trimmed.replace(/\s+/g, " ").slice(0, 180);
+  throw new ReinsError(
+    "LLM_FAILED",
+    preview
+      ? `The model returned invalid JSON, not a JSON array. Response started with: ${preview}`
+      : "The model returned an empty response.",
+  );
 }
 
 export function parseAiDrafts(
@@ -105,18 +239,7 @@ export function parseAiDrafts(
   allowedComponents: Set<string>,
   maxDrafts = MAX_DRAFTS,
 ): KnowledgeAiDraft[] {
-  const start = text.indexOf("[");
-  const end = text.lastIndexOf("]");
-  if (start < 0 || end <= start) {
-    throw new ReinsError("LLM_FAILED", "The model did not return a JSON array.");
-  }
-  let raw: unknown;
-  try {
-    raw = JSON.parse(text.slice(start, end + 1));
-  } catch (err) {
-    throw new ReinsError("LLM_FAILED", "The model returned invalid JSON.", { cause: err });
-  }
-  if (!Array.isArray(raw)) throw new ReinsError("LLM_FAILED", "The model returned no array.");
+  const raw = extractAiJson(text);
   const seen = new Set<string>();
   const drafts: KnowledgeAiDraft[] = [];
   for (const item of raw) {
@@ -159,11 +282,12 @@ export async function requestAiDrafts(prompt: string, config: AiProviderConfig):
       body: JSON.stringify({
         model: config.model,
         temperature: 0.2,
-        max_tokens: 3_000,
+        max_tokens: 4_000,
         messages: [
           {
             role: "system",
-            content: "You write concise project knowledge. Return only a JSON array.",
+            content:
+              "You write concise project knowledge. Return only a valid JSON array. No markdown fences, no trailing commas, no prose.",
           },
           { role: "user", content: prompt },
         ],

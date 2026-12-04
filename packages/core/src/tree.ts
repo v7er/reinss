@@ -48,6 +48,7 @@ export interface KnowledgeTreeNode {
   linkCount: number;
   backlinkCount: number;
   guidance: string[];
+  excerpt?: string;
 }
 
 export interface KnowledgeComponent {
@@ -61,9 +62,17 @@ export interface KnowledgeComponent {
   coverage: CoverageState;
 }
 
+export interface KnowledgeEdge {
+  id: string;
+  source: string;
+  target: string;
+  rel: string;
+}
+
 export interface KnowledgeTree {
   template: KnowledgeTemplate | null;
   nodes: KnowledgeTreeNode[];
+  edges: KnowledgeEdge[];
   components: KnowledgeComponent[];
   guidance: { path: string; component: string }[];
   errors: CheckItem[];
@@ -148,13 +157,17 @@ export interface AiSettings {
   baseUrl: string | null;
   hasApiKey: boolean;
   local: boolean;
+  keyEnv: string[];
 }
 
-export interface LocalAiProvider {
+export interface AiProvider {
   id: string;
   label: string;
   baseUrl: string;
   models: string[];
+  kind: "local" | "cloud";
+  keyEnv: string[];
+  configured: boolean;
 }
 
 export interface KnowledgeAiDraft {
@@ -165,6 +178,32 @@ export interface KnowledgeAiDraft {
   tags: string[];
 }
 
+export interface AiConnectionTest {
+  ok: boolean;
+  provider: string | null;
+  baseUrl: string;
+  model: string;
+  latencyMs: number;
+  message: string;
+  models: string[];
+}
+
+export interface KnowledgeCleanPlan {
+  emptyDirs: string[];
+  rejected: string[];
+  deprecated: string[];
+  all: string[];
+  tempFiles: string[];
+  cache: boolean;
+  written: string[];
+}
+
+export interface KnowledgeAiStep {
+  label: string;
+  detail: string;
+  ms: number;
+}
+
 export interface KnowledgeAiResult {
   enabled: boolean;
   model: string;
@@ -173,6 +212,67 @@ export interface KnowledgeAiResult {
   drafts: KnowledgeAiDraft[];
   written: string[];
   skipped: string[];
+  steps: KnowledgeAiStep[];
+}
+
+export interface KnowledgeAgentNode {
+  title: string;
+  type: NodeType;
+  summary: string;
+}
+
+export interface KnowledgeAgentDomain {
+  name: string;
+  summary: string;
+  nodes: KnowledgeAgentNode[];
+}
+
+export interface KnowledgeAgentFile {
+  path: string;
+  status: "pending" | "writing" | "done" | "skipped";
+}
+
+export interface KnowledgeTemplateInfo {
+  id: string;
+  name: string;
+  description: string;
+  builtin: boolean;
+  layers: number;
+  template: string;
+}
+
+export interface KnowledgeTemplateInput {
+  id: string;
+  name: string;
+  description: string;
+  template: string;
+}
+
+export interface KnowledgePrompts {
+  outline: string;
+  node: string;
+  defaults: { outline: string; node: string };
+}
+
+export interface KnowledgeAgentProgress {
+  running: boolean;
+  step: string;
+  current: number;
+  total: number;
+  files: KnowledgeAgentFile[];
+}
+
+export interface KnowledgeAgentResult {
+  enabled: boolean;
+  model: string;
+  prompt: string;
+  promptChars: number;
+  drafts: KnowledgeAiDraft[];
+  written: string[];
+  skipped: string[];
+  steps: KnowledgeAiStep[];
+  outline: { project: string; vision: string; domains: KnowledgeAgentDomain[] };
+  seed: string;
 }
 
 export interface KnowledgeAcceptInput {
@@ -828,7 +928,7 @@ export function layerIssue(
       severity: "warning",
       message: `Layer "${declared}" does not match the template glob result "${derived}".`,
     });
-  } else if (!declared && !derived) {
+  } else if (!declared && !derived && address.includes("/")) {
     issues.push({
       code: "TEMPLATE_INVALID",
       severity: "warning",

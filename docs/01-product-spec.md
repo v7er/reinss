@@ -121,7 +121,7 @@ The operation vocabulary and matching order are in [03. Data contracts](03-data-
 | KNOW-3 | M | Link nodes to nodes, symbols, surfaces, commits, and files. | Links are stored in frontmatter, validated on load, and resolvable in both directions. |
 | KNOW-4 | M | Show backlinks. | Opening a node lists every node, symbol, and surface that references it. |
 | KNOW-5 | M | Search nodes by meaning without a model. | BM25 with field boosts, committed aliases, and intent routing; results carry address, score, and excerpt; rank is deterministic. |
-| KNOW-6 | M | Tree and detail view of knowledge. | Nodes render by component with coverage state; position is not stored in the node. |
+| KNOW-6 | M | Tree and graph views of knowledge. | The tree groups nodes by directory; the graph draws the same directories as recursive groups with nodes inside and typed links. Neither stores position in the node. |
 | KNOW-7 | M | Validate the ledger. | `reins check` reports invalid frontmatter, duplicate addresses, broken links, unknown symbols and surfaces, stale code links, missing templates, undeclared layers, and component mismatches. |
 | KNOW-8 | M | Agent proposals require human review. | A proposed node lands in `knowledge/inbox/` with `status: proposed`; acceptance is an explicit action that moves it to a component and leaves a reviewable Git diff. |
 | KNOW-9 | S | Link a review comment to a node. | A comment can be promoted to a node draft with the file, line, and diff context prefilled. |
@@ -133,8 +133,13 @@ The operation vocabulary and matching order are in [03. Data contracts](03-data-
 | KNOW-15 | S | Discuss a node. | Comments live in Git notes under `refs/notes/reins`; the app reads them, writes only on an explicit human action, and never pushes. |
 | KNOW-16 | M | Expose knowledge to agents. | `reinss ask`, `reinss knowledge context <path>`, and MCP search, get, context, coverage tools with token caps and one write path. |
 | KNOW-17 | S | Offer built-in knowledge templates. | `default`, `minimal`, `c4`, and `domain` presets parse, create their layers, and keep an existing template instead of overwriting it. |
-| KNOW-19 | S | Configure a local model from the desktop. | Settings probes loopback providers, lists models, saves the choice, and shows whether a key is present; saving preserves the rest of the config. |
+| KNOW-19 | S | Configure an AI provider from the desktop. | Settings lists cloud providers with key state, probes loopback servers, discovers installed CLI agents, tests the connection, saves the choice, and preserves the rest of the config. |
 | KNOW-20 | S | Initialize knowledge from the desktop. | Studio offers template choice, code scan preview, optional AI drafting, a preview before write, and reloads the tree after writing. |
+| KNOW-21 | M | Render a node with one reusable markdown component. | View and edit modes, metadata as badges, code blocks with copy, tables, quotes, task lists, images, and links. |
+| KNOW-22 | S | Test an AI provider and clean knowledge. | Settings sends one chat request and reports latency; `knowledge clean` previews and removes temp files, cache, empty directories, and optionally rejected or deprecated nodes. |
+| KNOW-23 | S | Build business knowledge with an agent loop. | One seed node, then scan markdown and OpenAPI, outline business domains, write full proposed nodes per domain, exclude tooling, and report gaps each round. |
+| KNOW-24 | S | Manage knowledge prompts in Settings. | Edit the outline and node prompts, see supported placeholders, save them to `_prompts.json`, and restore defaults. |
+| KNOW-25 | M | Manage knowledge templates in Settings. | List four built-ins, create and edit custom templates, validate layers, use them in Initialize, and delete custom ones without touching an applied template. |
 | KNOW-18 | S | Draft nodes from code and specs with an opted-in model. | Disabled by default; requires config and an API key; previews the prompt; writes only proposed nodes; a failed request writes nothing. |
 
 The node schema and lifecycle are in [03. Data contracts](03-data-contracts.md#7-knowledge-nodes). The OpenSpec import is in [03.9](03-data-contracts.md#79-openspec-import).

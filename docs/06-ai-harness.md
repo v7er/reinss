@@ -64,8 +64,10 @@ A skill file has YAML frontmatter with `name` and `description`, then:
 | `reins-diff-review` | 3 | Reviewing a structural change or an agent's edit. | Operation summary, risks, and comments linked to operations. |
 | `openspec-init` | any | A new project needs an OpenSpec knowledge base. | `openspec/` with config, first spec, and first change. |
 | `reins-knowledge` | 7 | Any task that needs product intent, a component contract, or a local rule. | A context pack, then a proposed node for anything missing. |
+| `reins-api-knowledge` | 7 | A backend or API project needs its first C4 knowledge base. | Proposed Level 1 to Level 4 nodes, plus coverage gaps. |
+| `reins-knowledge-loop` | 7 | A project needs business knowledge built in AI rounds. | One seed, proposed business nodes, and a gap report per round. |
 
-Four exist now: `reins-context`, `reins-decision`, `openspec-init`, and `reins-knowledge`. `reins-surface` and `reins-diff-review` are written at the start of their phase.
+Six exist now: `reins-context`, `reins-decision`, `openspec-init`, `reins-knowledge`, `reins-api-knowledge`, and `reins-knowledge-loop`. `reins-surface` and `reins-diff-review` are written at the start of their phase.
 
 ### 3.2 `reins-context`
 

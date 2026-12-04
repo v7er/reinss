@@ -10,7 +10,9 @@ body {
 }
 
 .app-shell {
+  height: 100vh;
   min-height: 100vh;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   background: var(--reins-paper);
@@ -20,6 +22,29 @@ body {
   flex: 1;
   min-height: 0;
   padding-bottom: 72px;
+  display: flex;
+}
+
+.app-main > .mantine-Container-root {
+  flex: 1;
+  min-height: 0;
+}
+
+.app-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.app-page {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.app-page > :last-child {
+  flex: 1;
+  min-height: 0;
 }
 
 .app-footer {

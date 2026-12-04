@@ -2,6 +2,8 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { parse } from "@babel/parser";
 import {
+  type AiConnectionTest,
+  type AiProvider,
   type AiSettings,
   assignComponent,
   type BootstrapResult,
@@ -14,7 +16,7 @@ import {
   computeFingerprint,
   contractVersion,
   type DiffRequest,
-  defaultConfig,
+  type defaultConfig,
   type FlowRequest,
   finalizeDiff,
   finalizeFileDiff,
@@ -36,18 +38,23 @@ import {
   type GraphSlice,
   type HarnessPack,
   type KnowledgeAcceptInput,
+  type KnowledgeAgentProgress,
+  type KnowledgeAgentResult,
   type KnowledgeAiResult,
   type KnowledgeBootstrapResult,
+  type KnowledgeCleanPlan,
   type KnowledgeCommentThread,
   type KnowledgeContextPack,
   type KnowledgeMigrationResult,
   type KnowledgeNode,
   type KnowledgeNodeInput,
+  type KnowledgePrompts,
   type KnowledgeQuery,
   type KnowledgeQueryResult,
   type KnowledgeSaveResult,
+  type KnowledgeTemplateInfo,
+  type KnowledgeTemplateInput,
   type KnowledgeTree,
-  type LocalAiProvider,
   linkTarget,
   mergeSlices,
   type NodeProposal,
@@ -77,6 +84,7 @@ import { discoverComponents } from "./components.js";
 import { diffFile } from "./diff.js";
 import { type ChangedFile, GitAdapter } from "./git.js";
 import { loadKnowledgeNodes, proposeNode } from "./knowledge.js";
+import { runKnowledgeAgent } from "./knowledge-agent.js";
 import {
   aiPlanComponents,
   applyAiDrafts,
@@ -89,6 +97,7 @@ import {
   defaultKnowledgeTemplate,
   planKnowledgeBootstrap,
 } from "./knowledge-bootstrap.js";
+import { cleanKnowledge } from "./knowledge-clean.js";
 import { addKnowledgeComment, knowledgeComments } from "./knowledge-comments.js";
 import { knowledgeCoverage } from "./knowledge-coverage.js";
 import {
@@ -99,14 +108,24 @@ import {
   saveKnowledgeNode,
 } from "./knowledge-index.js";
 import { migrateKnowledge } from "./knowledge-migrate.js";
-import { applyKnowledgeTemplate, getKnowledgeTemplatePreset } from "./knowledge-templates.js";
+import { loadKnowledgePrompts, saveKnowledgePrompts } from "./knowledge-prompts.js";
+import {
+  applyKnowledgeTemplate,
+  deleteKnowledgeTemplate,
+  listKnowledgeTemplates,
+  resolveKnowledgeTemplate,
+  saveKnowledgeTemplate,
+} from "./knowledge-templates.js";
 import { loadKnowledgeTree } from "./knowledge-tree.js";
 import {
-  aiKeysFromEnv,
   aiSettingsView,
-  discoverLocalAi,
+  discoverAi,
   isLocalEndpoint,
+  providerFor,
+  readGlobalAiConfig,
   saveAiSettings,
+  settingsApiKey,
+  testAiConnection,
 } from "./local-ai.js";
 import { readJson, resolveWithinRoot, writeAtomic } from "./paths.js";
 import { type ScanDiagnostic, scanSurfaces } from "./surfaces.js";
@@ -254,6 +273,13 @@ export class RepoSession implements ReinsApi {
   private readonly git: GitAdapter;
   private fingerprintCache: { value: GraphRevision; at: number } | null = null;
   private surfaceCache: { key: string; data: SurfaceCacheData } | null = null;
+  private agentProgress: KnowledgeAgentProgress = {
+    running: false,
+    step: "Idle",
+    current: 0,
+    total: 0,
+    files: [],
+  };
   private componentCache: Component[] | null = null;
   private symbolCache = new Map<string, Set<string>>();
 
@@ -266,7 +292,9 @@ export class RepoSession implements ReinsApi {
 
   static async create(root: string): Promise<RepoSession> {
     const raw = await readJson<unknown>(root, ".reins/config.json");
-    const config = raw ? parseConfig(raw) : defaultConfig;
+    const config = parseConfig(raw ?? {});
+    const globalLlm = await readGlobalAiConfig();
+    if (globalLlm) config.llm = globalLlm;
     return new RepoSession(root, config);
   }
 
@@ -1200,6 +1228,35 @@ export class RepoSession implements ReinsApi {
     return proposeNode(this.root, this.config.knowledgeDir, input, loaded);
   }
 
+  async testAiConnection(input?: {
+    provider?: string | null;
+    model?: string | null;
+    baseUrl?: string | null;
+    enabled?: boolean;
+  }): Promise<AiConnectionTest> {
+    const effective = {
+      ...this.config,
+      llm: {
+        ...this.config.llm,
+        enabled: input?.enabled ?? this.config.llm.enabled,
+        provider: input?.provider ?? this.config.llm.provider,
+        model: input?.model ?? this.config.llm.model,
+        baseUrl: input?.baseUrl ?? this.config.llm.baseUrl,
+      },
+    };
+    return testAiConnection(effective);
+  }
+
+  async cleanKnowledge(req?: {
+    write?: boolean;
+    rejected?: boolean;
+    deprecated?: boolean;
+    all?: boolean;
+  }): Promise<KnowledgeCleanPlan> {
+    const loaded = await loadKnowledgeTree(this.root, this.config.knowledgeDir);
+    return cleanKnowledge(this.root, this.config.knowledgeDir, loaded.tree, req);
+  }
+
   async aiSettings(): Promise<AiSettings> {
     return aiSettingsView(this.config);
   }
@@ -1218,13 +1275,25 @@ export class RepoSession implements ReinsApi {
     return view;
   }
 
-  async discoverAi(): Promise<LocalAiProvider[]> {
-    return discoverLocalAi();
+  async discoverAi(): Promise<AiProvider[]> {
+    return discoverAi();
   }
 
   async initKnowledge(template = "default"): Promise<{ created: string[]; kept: boolean }> {
-    const preset = getKnowledgeTemplatePreset(template);
-    return applyKnowledgeTemplate(this.root, this.config.knowledgeDir, preset);
+    const resolved = await resolveKnowledgeTemplate(this.root, this.config.knowledgeDir, template);
+    return applyKnowledgeTemplate(this.root, this.config.knowledgeDir, resolved);
+  }
+
+  async knowledgeTemplates(): Promise<KnowledgeTemplateInfo[]> {
+    return listKnowledgeTemplates(this.root, this.config.knowledgeDir);
+  }
+
+  async saveKnowledgeTemplate(input: KnowledgeTemplateInput): Promise<KnowledgeTemplateInfo[]> {
+    return saveKnowledgeTemplate(this.root, this.config.knowledgeDir, input);
+  }
+
+  async deleteKnowledgeTemplate(id: string): Promise<KnowledgeTemplateInfo[]> {
+    return deleteKnowledgeTemplate(this.root, this.config.knowledgeDir, id);
   }
 
   async aiKnowledgeInit(req?: {
@@ -1235,33 +1304,41 @@ export class RepoSession implements ReinsApi {
     if (!this.config.llm.enabled) {
       throw new ReinsError(
         "LLM_DISABLED",
-        "AI knowledge init is off. Set llm.enabled to true in .reins/config.json.",
+        "AI knowledge init is off. Set llm.enabled to true in Settings or ~/.reins/config.json.",
       );
     }
     const model = this.config.llm.model;
     if (!model) {
       throw new ReinsError(
         "LLM_DISABLED",
-        "Set llm.model in .reins/config.json before using AI knowledge init.",
+        "Set llm.model in Settings or ~/.reins/config.json before using AI knowledge init.",
       );
     }
-    const baseUrl = this.config.llm.baseUrl ?? "https://api.openai.com/v1";
-    const { apiKey } = aiKeysFromEnv();
+    const provider = providerFor(this.config);
+    const baseUrl = this.config.llm.baseUrl ?? provider?.baseUrl ?? "https://api.openai.com/v1";
+    const { apiKey, keyEnv } = settingsApiKey(this.config);
     if (!apiKey && !isLocalEndpoint(baseUrl)) {
       throw new ReinsError(
         "LLM_DISABLED",
-        "Set REINS_LLM_API_KEY (or OPENAI_API_KEY), or point llm.baseUrl at a local endpoint.",
+        `Set ${keyEnv.join(" or ")} for this provider, or point llm.baseUrl at a local endpoint.`,
       );
     }
+    const planStarted = Date.now();
     const { plan } = await planKnowledgeBootstrap(
       this.root,
       this.config.knowledgeDir,
-      this.trail,
       req?.maxComponents,
     );
+    const planMs = Date.now() - planStarted;
     const loaded = await loadKnowledgeTree(this.root, this.config.knowledgeDir);
     const templateRaw = loaded.templateText ?? defaultKnowledgeTemplate();
-    const { prompt, promptChars } = await buildKnowledgePrompt(this.root, plan, templateRaw);
+    const contextStarted = Date.now();
+    const { prompt, promptChars, markdownFiles, openapiFiles } = await buildKnowledgePrompt(
+      this.root,
+      plan,
+      templateRaw,
+    );
+    const contextMs = Date.now() - contextStarted;
     const base = {
       enabled: true,
       model,
@@ -1270,16 +1347,117 @@ export class RepoSession implements ReinsApi {
       drafts: [],
       written: [],
       skipped: [],
+      steps: [
+        {
+          label: "Read markdown",
+          detail: `${markdownFiles} files`,
+          ms: contextMs,
+        },
+        {
+          label: "Find OpenAPI",
+          detail: `${openapiFiles} files`,
+          ms: 0,
+        },
+        {
+          label: "Plan components",
+          detail: `${plan.components.length} components`,
+          ms: planMs,
+        },
+        {
+          label: "Build prompt",
+          detail: `${promptChars} chars`,
+          ms: contextMs,
+        },
+      ],
     };
     if (!req?.write) return base;
+    const modelStarted = Date.now();
     const raw = await requestAiDrafts(prompt, {
       baseUrl,
       model,
       apiKey: apiKey ?? "",
     });
-    const drafts = parseAiDrafts(raw, aiPlanComponents(plan), req.maxDrafts ?? 30);
+    const modelMs = Date.now() - modelStarted;
+    const allowed = aiPlanComponents(plan);
+    let drafts: ReturnType<typeof parseAiDrafts>;
+    try {
+      drafts = parseAiDrafts(raw, allowed, req.maxDrafts ?? 30);
+    } catch (first) {
+      // One repair attempt: models often add fences or trailing commas.
+      const repaired = await requestAiDrafts(
+        `Return ONLY the corrected JSON array. No markdown fences, no prose, no trailing commas. Keep the same items.\n\n${raw.slice(0, 12_000)}`,
+        {
+          baseUrl,
+          model,
+          apiKey: apiKey ?? "",
+        },
+      );
+      try {
+        drafts = parseAiDrafts(repaired, allowed, req.maxDrafts ?? 30);
+      } catch {
+        throw first;
+      }
+    }
+    const writeStarted = Date.now();
     const applied = await applyAiDrafts(this.root, this.config.knowledgeDir, drafts, model);
-    return { ...base, drafts, written: applied.written, skipped: applied.skipped };
+    const writeMs = Date.now() - writeStarted;
+    return {
+      ...base,
+      drafts,
+      written: applied.written,
+      skipped: applied.skipped,
+      steps: [
+        ...base.steps,
+        {
+          label: "Call model",
+          detail: `${model} replied in ${modelMs} ms`,
+          ms: modelMs,
+        },
+        {
+          label: "Validate drafts",
+          detail: `${drafts.length} kept, ${applied.skipped.length} skipped`,
+          ms: Math.max(Date.now() - modelStarted - modelMs, 0),
+        },
+        {
+          label: "Write nodes",
+          detail: `${applied.written.length} written`,
+          ms: writeMs,
+        },
+      ],
+    };
+  }
+
+  async knowledgeAgent(req?: {
+    write?: boolean;
+    maxNodes?: number;
+  }): Promise<KnowledgeAgentResult> {
+    const { plan } = await planKnowledgeBootstrap(this.root, this.config.knowledgeDir);
+    try {
+      return await runKnowledgeAgent(
+        this.root,
+        this.config.knowledgeDir,
+        this.config,
+        plan,
+        req,
+        (progress) => {
+          this.agentProgress = progress;
+        },
+      );
+    } finally {
+      this.agentProgress = { ...this.agentProgress, running: false, step: "Complete" };
+    }
+  }
+
+  async knowledgeAgentProgress(): Promise<KnowledgeAgentProgress> {
+    return this.agentProgress;
+  }
+
+  async knowledgePrompts(): Promise<KnowledgePrompts> {
+    return loadKnowledgePrompts(this.root, this.config.knowledgeDir);
+  }
+
+  async saveKnowledgePrompts(input: { outline: string; node: string }): Promise<KnowledgePrompts> {
+    return saveKnowledgePrompts(this.root, this.config.knowledgeDir, input);
   }
 
   async knowledgeTree(): Promise<KnowledgeTree> {
@@ -1322,7 +1500,6 @@ export class RepoSession implements ReinsApi {
     const { plan } = await planKnowledgeBootstrap(
       this.root,
       this.config.knowledgeDir,
-      this.trail,
       req?.maxComponents,
     );
     if (!req?.write) return { ...plan, written: [] };

@@ -14,7 +14,6 @@ import {
 } from "./knowledge-index.js";
 import { planKnowledgeMigration } from "./knowledge-migrate.js";
 import { loadKnowledgeTree } from "./knowledge-tree.js";
-import { TrailAdapter } from "./trail.js";
 
 const TEMPLATE = `# Template
 
@@ -114,6 +113,45 @@ describe("loadKnowledgeTree", () => {
     const tree = await loadKnowledgeTree(root, ".reins/knowledge");
     const virtual = tree.nodes.find((node) => node.source === "openspec");
     expect(virtual?.address).toBe("openspec/specs/refunds/spec");
+  });
+});
+
+describe("root nodes", () => {
+  it("creates a file at the knowledge root without a layer", async () => {
+    const root = await tempRepo();
+    const saved = await saveKnowledgeNode(root, ".reins/knowledge", {
+      address: "overview",
+      title: "Overview",
+      type: "spec",
+      body: "A map of the knowledge tree.",
+    });
+    expect(saved.path).toBe(".reins/knowledge/overview.md");
+    const tree = await loadKnowledgeTree(root, ".reins/knowledge");
+    expect(tree.nodes.find((node) => node.address === "overview")?.layer).toBeNull();
+    expect(tree.tree.errors.some((error) => error.code === "TEMPLATE_INVALID")).toBe(false);
+  });
+});
+
+describe("knowledge edges", () => {
+  it("derives typed links between nodes", async () => {
+    const root = await tempRepo();
+    await saveKnowledgeNode(root, ".reins/knowledge", {
+      address: "components/billing/refunds",
+      title: "Refunds",
+      type: "spec",
+      body: "Refunds write to the ledger first.",
+    });
+    await saveKnowledgeNode(root, ".reins/knowledge", {
+      address: "components/billing/ledger",
+      title: "Ledger",
+      type: "decision",
+      body: "The ledger is the source of record.",
+      links: [{ rel: "implements", node: "components/billing/refunds" }],
+    });
+    const tree = await loadKnowledgeTree(root, ".reins/knowledge");
+    expect(tree.tree.edges).toHaveLength(1);
+    expect(tree.tree.edges[0]?.source).toBe("components/billing/ledger");
+    expect(tree.tree.edges[0]?.target).toBe("components/billing/refunds");
   });
 });
 
@@ -258,11 +296,12 @@ describe("coverage", () => {
 });
 
 describe("bootstrap and migration", () => {
-  it("requires a Trail graph", async () => {
+  it("plans from the filesystem without a Trail graph", async () => {
     const root = await tempRepo();
-    await expect(
-      planKnowledgeBootstrap(root, ".reins/knowledge", new TrailAdapter(root)),
-    ).rejects.toThrow(/Trail graph/);
+    await write(root, "src/ledger/a.ts", "export const a = 1;\n");
+    await write(root, "src/ledger/b.ts", "export const b = 1;\n");
+    const { plan } = await planKnowledgeBootstrap(root, ".reins/knowledge");
+    expect(plan.components.map((component) => component.code)).toContain("src/ledger");
   });
 
   it("plans legacy folder moves and leaves unmapped paths unresolved", async () => {
