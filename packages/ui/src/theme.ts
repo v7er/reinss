@@ -14,7 +14,7 @@ export const reinsTheme = createTheme({
   },
   components: {
     Button: { defaultProps: { radius: "xl" } },
-    Paper: { defaultProps: { radius: "lg", withBorder: true } },
+    Paper: { defaultProps: { radius: "lg", withBorder: true, className: "reins-glow" } },
     TextInput: { defaultProps: { radius: "md" } },
     Badge: { defaultProps: { radius: "sm" } },
   },

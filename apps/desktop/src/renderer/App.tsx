@@ -517,7 +517,7 @@ function FlowTool({ target, onTarget }: { target: string; onTarget: (value: stri
       {view === "file" && state.data ? (
         <Paper withBorder radius="lg" p={4}>
           <Stack gap={0}>
-            {nodes.map((node) => {
+            {nodes.map((node, index) => {
               const change = nodeChange(node, changedFiles);
               const isOpen = expanded.has(node.id);
               const slice = symbolSlice(
@@ -528,7 +528,12 @@ function FlowTool({ target, onTarget }: { target: string; onTarget: (value: stri
               );
               return (
                 <div key={node.id}>
-                  <div className="reins-flow-row">
+                  <div
+                    className="reins-flow-row"
+                    style={{
+                      borderBottom: index === nodes.length - 1 ? "none" : undefined,
+                    }}
+                  >
                     <UnstyledButton
                       className="reins-row"
                       onClick={() => toggleNode(node.id)}
@@ -2338,6 +2343,7 @@ function Workspace({
           title="Repositories"
           centered
           radius="lg"
+          classNames={{ content: "reins-glow" }}
         >
           <Stack gap="sm">
             {repos.length === 0 ? (
@@ -2345,30 +2351,37 @@ function Workspace({
                 No repositories yet.
               </Text>
             ) : null}
-            {repos.map((path) => (
+            {repos.map((path, index) => (
               <Group key={path} gap={4} wrap="nowrap" style={{ minWidth: 0 }}>
                 <UnstyledButton
                   className="reins-row"
-                  style={{ flex: 1, width: "auto", minWidth: 0 }}
+                  style={{
+                    flex: 1,
+                    width: "auto",
+                    minWidth: 0,
+                    borderBottom: index === repos.length - 1 ? "none" : undefined,
+                  }}
                   disabled={Boolean(switching)}
                   onClick={() => void switchRepo(path)}
                 >
-                  <Group gap="sm" wrap="nowrap" style={{ minWidth: 0 }}>
+                  <Group gap="sm" wrap="nowrap" style={{ flexShrink: 0, maxWidth: "50%", minWidth: 0 }}>
                     <IconFolder size={16} style={{ flexShrink: 0 }} />
-                    <Stack gap={0} style={{ minWidth: 0 }}>
-                      <span className="reins-row-main">{repoLabel(path)}</span>
-                      <Text size="xs" c="dimmed" ff="monospace" truncate title={path}>
-                        {tailPath(path)}
-                      </Text>
-                    </Stack>
+                    <Text size="sm" fw={550} truncate title={path} style={{ minWidth: 0 }}>
+                      {repoLabel(path)}
+                    </Text>
                   </Group>
-                  {path === repo.root ? (
-                    <Badge size="xs" variant="light" style={{ flexShrink: 0 }}>
-                      Current
-                    </Badge>
-                  ) : (
-                    <IconChevronRight size={14} style={{ flexShrink: 0 }} />
-                  )}
+                  <Group gap="xs" wrap="nowrap" style={{ flex: 1, minWidth: 0, justifyContent: "flex-end" }}>
+                    <Text size="xs" c="dimmed" ff="monospace" truncate title={path}>
+                      {tailPath(path)}
+                    </Text>
+                    {path === repo.root ? (
+                      <Badge size="xs" variant="light" style={{ flexShrink: 0 }}>
+                        Current
+                      </Badge>
+                    ) : (
+                      <IconChevronRight size={14} style={{ flexShrink: 0 }} />
+                    )}
+                  </Group>
                 </UnstyledButton>
                 <Tooltip label="Remove from recent" position="left">
                   <ActionIcon
@@ -2609,17 +2622,24 @@ function Launcher({ onOpen }: { onOpen: (status: RepoStatusType) => void }) {
             <Text size="xs" c="dimmed" tt="uppercase" fw={600} px="xs" py={4}>
               Recent
             </Text>
-            {repos.map((repo) => (
+            {repos.map((repo, index) => (
               <Group key={repo} gap={4} wrap="nowrap" style={{ minWidth: 0 }}>
                 <UnstyledButton
                   className="reins-row"
-                  style={{ flex: 1, width: "auto", minWidth: 0 }}
+                  style={{
+                    flex: 1,
+                    width: "auto",
+                    minWidth: 0,
+                    borderBottom: index === repos.length - 1 ? "none" : undefined,
+                  }}
                   disabled={Boolean(opening)}
                   onClick={() => void open(repo)}
                 >
                   <Group gap="sm" wrap="nowrap" style={{ minWidth: 0 }}>
                     <IconFolder size={16} style={{ flexShrink: 0 }} />
-                    <span className="reins-row-main">{repoLabel(repo)}</span>
+                    <Text size="sm" fw={550} truncate title={repo} style={{ minWidth: 0 }}>
+                      {repoLabel(repo)}
+                    </Text>
                   </Group>
                   <Group gap="xs" wrap="nowrap" style={{ minWidth: 0 }}>
                     <Text size="xs" c="dimmed" ff="monospace" truncate title={repo}>

@@ -17,6 +17,11 @@
   --reins-add-mark: #237032;
   --reins-del-bg: #fee3db;
   --reins-del-mark: #b02a2a;
+  /* The ramp eases to zero instead of hitting a hard 55% stop, which drew a ring. */
+  --reins-glow:
+    radial-gradient(120% 120% at 0% 0%, #0071e329 0%, #0071e320 15%, #0071e315 30%, #0071e30b 42%, #0071e303 50%, #0071e300 55%),
+    radial-gradient(100% 100% at 100% 100%, #6d5efc24 0%, #6d5efc1c 15%, #6d5efc12 30%, #6d5efc09 42%, #6d5efc02 52%, #6d5efc00 60%);
+  --reins-grain: none;
 
   --mantine-color-body: #fffbf1;
   --mantine-color-text: #111111;
@@ -41,27 +46,36 @@
 [data-mantine-color-scheme="dark"],
 :root[data-mantine-color-scheme="dark"] {
   --reins-paper: #171816;
-  --reins-paper-2: #272823;
-  --reins-surface: #1f201d;
+  --reins-paper-2: #242520;
+  --reins-surface: #1b1c1a;
   --reins-ink: #ecece6;
   --reins-muted: #a0a198;
-  --reins-hairline: #35362f;
-  --reins-hairline-strong: #4b4d43;
-  --reins-soft: #272823;
+  --reins-hairline: #2b2c27;
+  --reins-hairline-strong: #383a33;
+  --reins-soft: #242520;
   --reins-accent: #4dabf7;
   --reins-material: color-mix(in srgb, var(--reins-surface) 78%, transparent);
   --reins-add-bg: #243d27;
   --reins-add-mark: #51cf66;
   --reins-del-bg: #4b2a28;
   --reins-del-mark: #ff8787;
+  /* Dark ramps band across a wide area, so the glow runs further and gets grain. */
+  --reins-glow:
+    radial-gradient(140% 140% at 0% 0%, #0071e314 0%, #0071e30e 20%, #0071e308 42%, #0071e303 64%, #0071e300 85%),
+    radial-gradient(120% 120% at 100% 100%, #6d5efc12 0%, #6d5efc0c 20%, #6d5efc07 42%, #6d5efc02 64%, #6d5efc00 85%);
+  --reins-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)' opacity='.04'/%3E%3C/svg%3E");
 
-  --mantine-color-body: #1f201d;
+  --mantine-color-body: #1b1c1a;
   --mantine-color-text: #ecece6;
   --mantine-color-dimmed: #a0a198;
   --mantine-color-placeholder: #7a7b72;
-  --mantine-color-default: #272823;
-  --mantine-color-default-hover: #30312b;
-  --mantine-color-default-border: #4b4d43;
+  --mantine-color-default: #1b1c1a;
+  --mantine-color-default-hover: #242520;
+  --mantine-color-default-border: #2c2d28;
+  /* Inputs read their bg and border from the dark ramp: keep them on the panel color. */
+  --mantine-color-dark-6: #1b1c1a;
+  --mantine-color-dark-5: #242520;
+  --mantine-color-dark-4: #2c2d28;
   --mantine-color-anchor: #74c0fc;
   --mantine-color-blue-0: #e7f5ff;
   --mantine-color-blue-1: #d0ebff;
@@ -77,7 +91,7 @@
 
 .reins-root {
   min-height: 100%;
-  background: var(--reins-paper);
+  background: var(--reins-grain), var(--reins-glow), var(--reins-paper);
   color: var(--mantine-color-text);
   font-family: var(--mantine-font-family);
   font-size: 14px;
@@ -104,10 +118,15 @@
 }
 
 .reins-panel {
-  background: var(--mantine-color-body);
+  background: var(--reins-glow), var(--mantine-color-body);
   border: 1px solid var(--reins-hairline);
   border-radius: var(--mantine-radius-lg);
   padding: 16px;
+}
+
+.reins-glow {
+  background-color: var(--reins-surface);
+  background-image: var(--reins-glow);
 }
 
 .reins-toolbar {
@@ -155,11 +174,23 @@
   border: 0;
   border-bottom: 1px solid var(--reins-hairline);
   padding: 9px 6px;
-  border-radius: 8px;
+  /* Nested inside Paper's lg radius with 4px padding: concentric corners. */
+  border-radius: calc(var(--mantine-radius-lg, 16px) - 4px);
 }
 
 .reins-row:hover {
-  background: var(--reins-soft);
+  /* Translucent ink: reads as faint white on dark, faint grey on light. */
+  background: color-mix(in srgb, var(--mantine-color-text) 6%, transparent);
+}
+
+/* Tabs use the same faint wash as rows, not a solid block. */
+.reins-root [role="tab"] {
+  --tab-hover-color: color-mix(in srgb, var(--mantine-color-text) 6%, transparent);
+}
+
+/* Dividers separate rows; the last row of a list ends on the panel edge. */
+.reins-row:last-child {
+  border-bottom: 0;
 }
 
 .reins-row-main {

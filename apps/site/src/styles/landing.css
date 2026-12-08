@@ -100,9 +100,9 @@ body.landing {
 }
 
 .brand-mark {
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
   display: block;
   flex: none;
 }

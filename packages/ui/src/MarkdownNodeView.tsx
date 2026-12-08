@@ -105,7 +105,10 @@ export function MarkdownNodeView({ node, onClose, onSave }: MarkdownNodeViewProp
   };
 
   return (
-    <Stack gap="sm">
+    // display: contents keeps the sticky header in the scroll content's containing block.
+    // A real box here is only as tall as the header plus the body, so the header unsticks
+    // and content scrolls over it when the body is short.
+    <Stack gap="sm" style={{ display: "contents" }}>
       <div
         style={{
           position: "sticky",

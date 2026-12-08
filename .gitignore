@@ -46,6 +46,12 @@ test/fixtures/**/.reins/.cache/
 *.key
 id_rsa
 id_ed25519
+.netrc
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.mobileprovision
 
 # Logs and OS files
 *.log
@@ -71,8 +77,17 @@ apps/site/.astro/
 apps/site/dist-worker/
 
 # Local scratch
+tmp/
 .tmp/
 .tmp-*/
+
+# Local database files
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
 
 # Wrangler local auth
 .wrangler/

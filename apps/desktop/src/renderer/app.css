@@ -6,7 +6,7 @@ body,
 }
 
 body {
-  background: var(--reins-paper);
+  background: var(--reins-glow), var(--reins-paper);
 }
 
 .app-shell {
@@ -15,7 +15,7 @@ body {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  background: var(--reins-paper);
+  background: var(--reins-grain), var(--reins-glow), var(--reins-paper);
 }
 
 .app-main {
@@ -43,7 +43,9 @@ body {
 }
 
 .app-page > :last-child {
-  flex: 1;
+  /* Grow to fill, but never below the content: the page scrolls instead of a panel
+     being squeezed to fit (an alert used to collapse to its padding). */
+  flex: 1 0 auto;
   min-height: 0;
 }
 
@@ -80,11 +82,11 @@ body {
 .app-quick-card:hover {
   transform: translateY(-1px);
   border-color: var(--mantine-color-blue-4);
-  background: var(--reins-paper-2);
+  background: var(--reins-glow), var(--reins-paper-2);
 }
 
 [data-mantine-color-scheme="dark"] .app-quick-card:hover {
-  background: color-mix(in srgb, var(--mantine-color-blue-9) 18%, var(--mantine-color-body));
+  background: var(--reins-glow), color-mix(in srgb, var(--mantine-color-blue-9) 18%, var(--mantine-color-body));
 }
 
 .app-quick-arrow {
