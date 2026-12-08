@@ -9,7 +9,7 @@ export default defineConfig({
       title: "Reins",
       description:
         "Local-first code intelligence: graph, surfaces, semantic diff, and the intent behind the code. CLI, MCP, desktop, and embeddable React components.",
-      favicon: "/favicon.svg",
+      favicon: "/favicon.png",
       customCss: ["./src/styles/starlight.css"],
       social: [
         {

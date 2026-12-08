@@ -144,40 +144,42 @@ export default function EmbedDemo() {
   };
 
   return (
-    <MantineProvider theme={theme} defaultColorScheme="auto">
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "minmax(0, 1fr) minmax(0, 0.78fr)",
-          gap: 12,
-          background: "var(--bg-soft, #f5f5f7)",
-          padding: 12,
-          borderRadius: 20,
-          minHeight: 500,
-        }}
-      >
+    <MantineProvider theme={theme} defaultColorScheme="dark">
+      <div className="reins-root" style={{ background: "transparent", minHeight: 0 }}>
         <div
           style={{
-            height: 476,
-            minWidth: 0,
-            borderRadius: 14,
-            overflow: "hidden",
-            background: "var(--mantine-color-body)",
+            display: "grid",
+            gridTemplateColumns: "minmax(0, 1fr) minmax(0, 0.78fr)",
+            gap: 12,
+            background: "var(--bg-soft, #f5f5f7)",
+            padding: 12,
+            borderRadius: 20,
+            minHeight: 500,
           }}
         >
-          <KnowledgeGraph tree={tree} selected={selected} onSelect={setSelected} height="100%" />
-        </div>
-        <div
-          style={{
-            height: 476,
-            minWidth: 0,
-            overflow: "auto",
-            background: "var(--mantine-color-body)",
-            borderRadius: 14,
-            padding: "14px 16px",
-          }}
-        >
-          <MarkdownNodeView node={active} />
+          <div
+            style={{
+              height: 476,
+              minWidth: 0,
+              borderRadius: 14,
+              overflow: "hidden",
+              background: "var(--mantine-color-body)",
+            }}
+          >
+            <KnowledgeGraph tree={tree} selected={selected} onSelect={setSelected} height="100%" />
+          </div>
+          <div
+            style={{
+              height: 476,
+              minWidth: 0,
+              overflow: "auto",
+              background: "var(--mantine-color-body)",
+              borderRadius: 14,
+              padding: "14px 16px",
+            }}
+          >
+            <MarkdownNodeView node={active} />
+          </div>
         </div>
       </div>
     </MantineProvider>

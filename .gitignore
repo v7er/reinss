@@ -72,6 +72,7 @@ apps/site/dist-worker/
 
 # Local scratch
 .tmp/
+.tmp-*/
 
 # Wrangler local auth
 .wrangler/

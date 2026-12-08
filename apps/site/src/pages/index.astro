@@ -3,6 +3,7 @@ import "@mantine/core/styles.css";
 import "@reinss/ui/styles.css";
 import "../styles/landing.css";
 import EmbedDemo from "../components/EmbedDemo.tsx";
+import GraphBackground from "../components/GraphBackground.tsx";
 
 const repo = "https://github.com/v7er/reinss";
 const install = "npx @reinss/cli bootstrap .";
@@ -23,16 +24,16 @@ const install = "npx @reinss/cli bootstrap .";
       property="og:description"
       content="Local-first code intelligence: graph, surfaces, semantic diff, and the intent behind the code."
     />
-    <meta property="og:image" content="/screens/ui-home.png" />
+    <meta property="og:image" content="/og.png" />
     <meta property="og:type" content="website" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
     <link rel="canonical" href="https://reins.v7e.info/" />
   </head>
   <body class="landing">
     <header class="nav">
       <div class="wrap nav-inner">
         <a class="brand" href="/">
-          <span class="brand-mark">R</span>
+          <img class="brand-mark" src="/favicon.png" alt="" width="24" height="24" />
           Reins
         </a>
         <nav class="nav-links" aria-label="Primary">
@@ -47,6 +48,7 @@ const install = "npx @reinss/cli bootstrap .";
 
     <main>
       <section class="hero">
+        <GraphBackground client:only="react" />
         <div class="wrap">
           <span class="pill"><span class="pill-dot"></span> Local-first. No account. No cloud.</span>
           <h1>See the code.<br />Keep the <em>intent</em>.</h1>
@@ -65,12 +67,12 @@ const install = "npx @reinss/cli bootstrap .";
             <button class="copy-btn" data-copy="install-command" type="button">Copy</button>
           </div>
 
-          <div class="shot">
+          <div class="hero-shot">
             <img
               src="/screens/ui-dark.png"
               width="1600"
-              height="900"
-              alt="Reins desktop app showing recent repositories, reviews that need attention, and the Cmd+K palette"
+              height="1071"
+              alt="Reins desktop app in dark mode showing the repository workspace and entry points"
             />
           </div>
           <p class="fine">The desktop app. One key, <code>Cmd+K</code>, for every move.</p>
@@ -171,28 +173,28 @@ reinss callers createRefund --depth 2
         <div class="wrap">
           <div class="center">
             <p class="kicker">Three tools, one repository</p>
-            <h2 class="section-title">Git, surfaces, and knowledge in one workspace.</h2>
+            <h2 class="section-title">Surfaces, knowledge, and one quiet workspace.</h2>
           </div>
           <div class="three">
             <article class="view-card">
-              <img src="/screens/ui-surfaces.png" alt="Reins surfaces view grouped by component" />
+              <img src="/screens/surfaces-dark.webp" alt="Reins surfaces view grouped by component in dark mode" />
               <div>
                 <h3>Surfaces</h3>
                 <p>Entry points by component, with flow and call graph for the selected API or page.</p>
               </div>
             </article>
             <article class="view-card">
-              <img src="/screens/ui-diff.png" alt="Reins semantic diff view" />
+              <img src="/screens/knowledge-dark.webp" alt="Reins knowledge tree in dark mode" />
               <div>
-                <h3>Semantic diff</h3>
-                <p>Operations on symbols across a Git range, with risks and comments attached to the change.</p>
+                <h3>Knowledge</h3>
+                <p>Specs, decisions, constraints, and coverage. OpenSpec imports read-only, agents propose, humans accept.</p>
               </div>
             </article>
             <article class="view-card">
-              <img src="/screens/ui-dark.png" alt="Reins dark mode workspace" />
+              <img src="/screens/theme-split.webp" alt="The same Reins surfaces view split between light and dark themes" />
               <div>
-                <h3>Dark, quiet, local</h3>
-                <p>Warm paper by day, deep blue at night. Nothing leaves the machine unless you ask.</p>
+                <h3>Light and dark</h3>
+                <p>The same workspace in warm paper or deep blue. It follows your system, or you pick.</p>
               </div>
             </article>
           </div>

@@ -19,12 +19,12 @@ Download the macOS build from the [download page](/download).
 
 | Platform | Build |
 | --- | --- |
-| macOS, Apple silicon | `.app.zip`, arm64 |
-| macOS, Intel | `.app.zip`, x64 |
+| macOS, Apple silicon | `.dmg`, arm64 |
+| macOS, Intel | `.dmg`, x64 |
 
 Windows and Linux builds are not published yet.
 
-The build is not signed or notarized yet. Unzip it, move `Reins.app` to Applications, then right-click and choose Open the first time.
+The build is not signed or notarized yet. Open the `.dmg`, move `Reins.app` to Applications, then right-click and choose Open the first time.
 
 ## The workspace
 

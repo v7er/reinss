@@ -23,7 +23,9 @@
       "!**/dist",
       "!**/out",
       "!test/fixtures",
-      "!legacy"
+      "!legacy",
+      "!**/.astro",
+      "!**/.tmp-dry"
     ]
   }
 }

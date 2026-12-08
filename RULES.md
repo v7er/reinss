@@ -53,10 +53,12 @@ The package whitelist and the performance rules for Reins. Read this before addi
 | `gray-matter` | node | Markdown frontmatter. |
 | `@babel/parser` | node | JS/TS AST for surfaces and diff. |
 | `diff` | node | Unified diff for proposals. |
+| `astro`, `@astrojs/starlight`, `@astrojs/react` | site | Static marketing site and docs, React islands. |
+| `three` | site | Lightweight interactive hero graph. |
 
 ### Development
 
-`typescript`, `tsup`, `vitest`, `@biomejs/biome`, `@tauri-apps/cli`, `vite`, `@vitejs/plugin-react`, `postcss-preset-mantine`, `postcss-simple-vars`, `tsx`, `@types/node`, `@types/react`, `@types/react-dom`, `@types/dagre`.
+`typescript`, `tsup`, `vitest`, `@biomejs/biome`, `@tauri-apps/cli`, `vite`, `@vitejs/plugin-react`, `postcss-preset-mantine`, `postcss-simple-vars`, `tsx`, `@types/node`, `@types/react`, `@types/react-dom`, `@types/dagre`, `wrangler`, `@types/three`.
 
 ### Not allowed
 

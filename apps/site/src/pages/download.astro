@@ -7,8 +7,8 @@ const downloads = [
   {
     group: "macOS",
     items: [
-      { label: "Apple silicon", detail: "arm64 · .app.zip", file: `Reins_${version}_aarch64.app.zip` },
-      { label: "Intel", detail: "x64 · .app.zip", file: `Reins_${version}_x64.app.zip` },
+      { label: "Apple silicon", detail: "arm64 · .dmg", file: `Reins_${version}_aarch64.dmg` },
+      { label: "Intel", detail: "x64 · .dmg", file: `Reins_${version}_x64.dmg` },
     ],
   },
 ];
@@ -24,12 +24,12 @@ const downloads = [
       name="description"
       content="Download the Reins desktop app for macOS, or install the CLI from npm."
     />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
   </head>
   <body class="landing">
     <header class="nav">
       <div class="wrap nav-inner">
-        <a class="brand" href="/"><span class="brand-mark">R</span> Reins</a>
+        <a class="brand" href="/"><img class="brand-mark" src="/favicon.png" alt="" width="24" height="24" /> Reins</a>
         <nav class="nav-links" aria-label="Primary">
           <a href="/docs">Docs</a>
           <a href="/download">Download</a>
@@ -88,8 +88,11 @@ const downloads = [
           </div>
 
           <p class="fine" style="margin-top:28px">
-            Unzip, drag <code>Reins.app</code> to Applications, then right-click and choose Open the
-            first time. Also on <a href={`${repo}/releases`} style="color:var(--accent)">GitHub Releases</a>.
+            Open the <code>.dmg</code>, drag <code>Reins.app</code> to Applications, then right-click
+            and choose Open the first time. Zip fallbacks:
+            <a href="/downloads/Reins_0.1.0_aarch64.app.zip">arm64</a>,
+            <a href="/downloads/Reins_0.1.0_x64.app.zip">x64</a>. Also on
+            <a href={`${repo}/releases`} style="color:var(--accent)">GitHub Releases</a>.
           </p>
         </div>
       </section>
