@@ -101,6 +101,7 @@ export default function GraphBackground() {
 
       const wide = window.innerWidth >= 760;
       const { nodes, edges } = buildGraph(wide ? 84 : 52);
+      const extent = Math.max(...nodes.map((node) => Math.abs(node.x)), 1) + 0.3;
 
       const pointPositions = new Float32Array(nodes.length * 3);
       const pointColors = new Float32Array(nodes.length * 3);
@@ -165,6 +166,9 @@ export default function GraphBackground() {
         renderer.setSize(width, height, false);
         camera.aspect = width / height;
         camera.updateProjectionMatrix();
+        const halfWidth =
+          Math.tan((camera.fov * Math.PI) / 360) * camera.position.z * camera.aspect;
+        group.scale.setScalar(Math.min(1.9, Math.max(1, halfWidth / extent)));
       };
       resize();
       const observer = new ResizeObserver(resize);

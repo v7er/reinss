@@ -151,6 +151,7 @@ pnpm build
 pnpm dev                 # Tauri app
 pnpm test                # 26 unit and integration tests
 pnpm typecheck
+pnpm dev:site            # landing + docs dev server, localhost:4321
 pnpm build:site          # landing + docs (apps/site, Node >= 22.23.4)
 pnpm deploy:site         # Cloudflare, after wrangler login
 ```

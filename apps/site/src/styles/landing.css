@@ -196,7 +196,8 @@ body.landing {
   color: transparent;
 }
 
-.lede {
+/* outranks the .landing p margin reset so the lede centers under the h1 */
+.landing .lede {
   margin: 22px auto 0;
   text-shadow: 0 2px 26px var(--bg), 0 0 60px var(--bg);
   max-width: 700px;
@@ -317,7 +318,7 @@ body.landing {
 .hero-graph {
   position: absolute;
   inset: 0 0 auto;
-  height: min(78vh, 820px);
+  height: min(92vh, 980px);
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
