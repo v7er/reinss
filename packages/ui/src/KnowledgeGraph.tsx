@@ -80,6 +80,7 @@ type StepEdgeType = Edge & {
 
 function KnowledgeNodeCard({ data }: NodeProps<Node<KnowledgeNodeData>>) {
   const { node, selected, onCreate } = data;
+  const fileName = node.address.split("/").pop() || node.title;
   const fill = data.core ? "teal" : typeColor[node.type];
   const textColor = "var(--mantine-color-black)";
   const metaColor = "var(--mantine-color-gray-9)";
@@ -126,7 +127,7 @@ function KnowledgeNodeCard({ data }: NodeProps<Node<KnowledgeNodeData>>) {
             WebkitBoxOrient: "vertical",
           }}
         >
-          {node.title}
+          {fileName}
         </div>
         {node.status === "proposed" ? (
           <span title="Draft" style={{ marginLeft: "auto", flexShrink: 0, display: "flex" }}>
@@ -158,22 +159,6 @@ function KnowledgeNodeCard({ data }: NodeProps<Node<KnowledgeNodeData>>) {
           </ActionIcon>
         )}
       </div>
-      {node.excerpt ? (
-        <div
-          style={{
-            fontSize: 11,
-            lineHeight: 1.3,
-            marginTop: 3,
-            color: metaColor,
-            overflow: "hidden",
-            display: "-webkit-box",
-            WebkitLineClamp: 2,
-            WebkitBoxOrient: "vertical",
-          }}
-        >
-          {node.excerpt}
-        </div>
-      ) : null}
       {data.sourceSides.map((side) => (
         <Handle
           key={`source-${side}`}

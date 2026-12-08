@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "sources": ["../../../node_modules/.pnpm/wrangler@4.171.1_@types+node@24.19.2_vitest@3.2.7_@types+debug@4.1.13_@types+node@24.19_64d82c00577f80a650d2fbce31ace4bf/node_modules/wrangler/templates/no-op-worker.js"],
+  "sourceRoot": ".tmp-dry",
+  "sourcesContent": ["export default {\n\tfetch() {\n\t\treturn new Response(\"Not found\", {\n\t\t\tstatus: 404,\n\t\t\theaders: {\n\t\t\t\t\"Content-Type\": \"text/html\",\n\t\t\t},\n\t\t});\n\t},\n};\n"],
+  "mappings": ";AAAA,IAAO,uBAAQ;AAAA,EACd,QAAQ;AACP,WAAO,IAAI,SAAS,aAAa;AAAA,MAChC,QAAQ;AAAA,MACR,SAAS;AAAA,QACR,gBAAgB;AAAA,MACjB;AAAA,IACD,CAAC;AAAA,EACF;AACD;",
+  "names": []
+}

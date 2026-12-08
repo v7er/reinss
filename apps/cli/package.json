@@ -6,7 +6,7 @@
     "reinss": "./dist/main.js"
   },
   "scripts": {
-    "build": "tsup src/main.ts src/serve.ts --format esm --clean",
+    "build": "tsup",
     "typecheck": "tsc --noEmit",
     "dev": "tsx src/main.ts",
     "prepublishOnly": "npm run build"

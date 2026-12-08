@@ -1,0 +1,120 @@
+---
+import "../styles/landing.css";
+
+const version = "0.1.0";
+const repo = "https://github.com/v7er/reinss";
+const downloads = [
+  {
+    group: "macOS",
+    items: [
+      { label: "Apple silicon", detail: "arm64 · .app.zip", file: `Reins_${version}_aarch64.app.zip` },
+      { label: "Intel", detail: "x64 · .app.zip", file: `Reins_${version}_x64.app.zip` },
+    ],
+  },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Download Reins</title>
+    <meta
+      name="description"
+      content="Download the Reins desktop app for macOS, or install the CLI from npm."
+    />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body class="landing">
+    <header class="nav">
+      <div class="wrap nav-inner">
+        <a class="brand" href="/"><span class="brand-mark">R</span> Reins</a>
+        <nav class="nav-links" aria-label="Primary">
+          <a href="/docs">Docs</a>
+          <a href="/download">Download</a>
+          <a href={repo}>GitHub</a>
+          <a class="nav-cta" href="/docs/quickstart">Get started</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" style="padding-bottom:10px">
+        <div class="wrap">
+          <span class="pill"><span class="pill-dot"></span> Version {version}</span>
+          <h1 style="font-size:clamp(40px,6vw,72px)">Reins for your desktop.</h1>
+          <p class="lede">
+            The full workspace: Git, surfaces, knowledge, and semantic review in one window.
+            Bring your own Node.js 22 runtime for the local sidecar. Windows and Linux builds are not published yet.
+          </p>
+          <p class="fine" style="margin-top:18px">
+            The desktop app is not signed or notarized yet. Unzip it, move Reins.app to Applications,
+            then right-click and choose Open the first time.
+          </p>
+        </div>
+      </section>
+
+      <section class="section" style="padding-top:32px">
+        <div class="wrap">
+          {downloads.map((group) => (
+            <div style="margin-bottom:40px">
+              <h2 style="font-size:24px;letter-spacing:-0.02em;margin-bottom:14px">{group.group}</h2>
+              <div class="platforms" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+                {group.items.map((item) => (
+                  <a class="platform" href={`/downloads/${item.file}`} download>
+                    <span>{item.label}</span>
+                    <small>{item.detail} ↓</small>
+                  </a>
+                ))}
+              </div>
+            </div>
+          ))}
+
+          <div class="card" style="margin-top:8px">
+            <h3>Install the CLI instead</h3>
+            <p>
+              The CLI is the same engine without the window. Use it in a terminal, in CI, or as an
+              MCP server for your agent.
+            </p>
+            <div class="terminal" style="margin:22px 0 0">
+              <span class="prompt">$</span>
+              <code id="install-command">npm install -g @reinss/cli</code>
+              <button class="copy-btn" data-copy="install-command" type="button">Copy</button>
+            </div>
+            <p style="margin-top:16px;font-size:13.5px">
+              <a href="/docs/install" style="color:var(--accent);font-weight:600">Install guide →</a>
+            </p>
+          </div>
+
+          <p class="fine" style="margin-top:28px">
+            Unzip, drag <code>Reins.app</code> to Applications, then right-click and choose Open the
+            first time. Also on <a href={`${repo}/releases`} style="color:var(--accent)">GitHub Releases</a>.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <span>© 2026 Reins. Local-first, MIT licensed.</span>
+        <span><a href="/docs">Docs</a> · <a href={repo}>GitHub</a> · <a href={`${repo}/blob/main/LICENSE`}>License</a></span>
+      </div>
+    </footer>
+
+    <script>
+      document.querySelectorAll<HTMLButtonElement>(".copy-btn").forEach((button) => {
+        button.addEventListener("click", async () => {
+          const id = button.dataset.copy;
+          const source = id ? document.getElementById(id) : null;
+          if (!source) return;
+          await navigator.clipboard.writeText(source.textContent ?? "");
+          button.textContent = "Copied";
+          setTimeout(() => {
+            button.textContent = "Copy";
+          }, 1400);
+        });
+      });
+    </script>
+  </body>
+</html>

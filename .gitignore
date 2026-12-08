@@ -64,3 +64,14 @@ Thumbs.db
 .eslintcache
 legacy/
 .swift-cache/
+
+# Site build output
+apps/site/dist/
+apps/site/.astro/
+apps/site/dist-worker/
+
+# Local scratch
+.tmp/
+
+# Wrangler local auth
+.wrangler/

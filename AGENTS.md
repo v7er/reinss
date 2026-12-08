@@ -31,6 +31,8 @@ pnpm build
 pnpm dev
 pnpm test
 pnpm typecheck
+pnpm build:site
+pnpm deploy:site
 ```
 
 CLI runs from `apps/cli/dist/main.js` after `pnpm build`. Use `pnpm reinss <command>` or `npx --yes --package ./apps/cli reinss <command>` locally. After publishing, use `npx @reinss/cli <command>`. The desktop app is `pnpm dev`. If `pnpm` is unavailable, use `npx pnpm@10` with a local store; do not change the lockfile format.
@@ -57,6 +59,7 @@ These are not preferences. Breaking one is a defect.
 ```text
 apps/cli              reins CLI and MCP server
 apps/desktop          Tauri shell, Node sidecar, renderer
+apps/site             Astro + Starlight landing and docs, Cloudflare deploy
 packages/core         pure types, schemas, graph normalization, diff types, knowledge schema
 packages/node         Trail, Git, surfaces, diff engine, knowledge loader, session
 packages/ui           embeddable React components and styles

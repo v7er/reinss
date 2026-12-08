@@ -1,0 +1,275 @@
+---
+import "@mantine/core/styles.css";
+import "@reinss/ui/styles.css";
+import "../styles/landing.css";
+import EmbedDemo from "../components/EmbedDemo.tsx";
+
+const repo = "https://github.com/v7er/reinss";
+const install = "npx @reinss/cli bootstrap .";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Reins — Code structure, intent, and review in one local tool</title>
+    <meta
+      name="description"
+      content="Reins is a local-first code intelligence app for people and agents. Graph, entry points, semantic diff, and the knowledge behind the code. CLI, MCP, desktop, and embeddable React components."
+    />
+    <meta property="og:title" content="Reins — See the code. Keep the intent." />
+    <meta
+      property="og:description"
+      content="Local-first code intelligence: graph, surfaces, semantic diff, and the intent behind the code."
+    />
+    <meta property="og:image" content="/screens/ui-home.png" />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href="https://reins.v7e.info/" />
+  </head>
+  <body class="landing">
+    <header class="nav">
+      <div class="wrap nav-inner">
+        <a class="brand" href="/">
+          <span class="brand-mark">R</span>
+          Reins
+        </a>
+        <nav class="nav-links" aria-label="Primary">
+          <a href="/docs">Docs</a>
+          <a href="#embed">Embed</a>
+          <a href="/download">Download</a>
+          <a href={repo}>GitHub</a>
+          <a class="nav-cta" href="/docs/quickstart">Get started</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="wrap">
+          <span class="pill"><span class="pill-dot"></span> Local-first. No account. No cloud.</span>
+          <h1>See the code.<br />Keep the <em>intent</em>.</h1>
+          <p class="lede">
+            Reins maps the structure of a repository, keeps the decisions next to the symbols they
+            govern, and reviews change by meaning instead of line noise. For people and for agents.
+          </p>
+          <div class="ctas">
+            <a class="btn btn-primary" href="/download">Download for macOS</a>
+            <a class="btn btn-ghost" href="/docs">Read the docs</a>
+          </div>
+
+          <div class="terminal">
+            <span class="prompt">$</span>
+            <code id="install-command">{install}</code>
+            <button class="copy-btn" data-copy="install-command" type="button">Copy</button>
+          </div>
+
+          <div class="shot">
+            <img
+              src="/screens/ui-dark.png"
+              width="1600"
+              height="900"
+              alt="Reins desktop app showing recent repositories, reviews that need attention, and the Cmd+K palette"
+            />
+          </div>
+          <p class="fine">The desktop app. One key, <code>Cmd+K</code>, for every move.</p>
+        </div>
+      </section>
+
+      <section class="section section-soft" id="why">
+        <div class="wrap">
+          <p class="kicker">Built for the whole change</p>
+          <h2 class="section-title">Most tools show you lines. Reins shows you the system.</h2>
+          <p class="section-sub">
+            A repository is a graph, a set of entry points, and a body of decisions. Reins keeps all
+            three in one place, offline, and answers in file:line.
+          </p>
+
+          <div class="bento">
+            <article class="card card-hero span-7">
+              <div class="icon">◈</div>
+              <h3>A code graph you can question</h3>
+              <p>
+                Symbols, callers, callees, imports, and blast radius from Trail. Ask for the two
+                files that matter instead of reading twenty.
+              </p>
+              <div class="code" style="margin-top:22px">
+                <div class="code-bar"><i></i><i></i><i></i></div>
+                <pre><span class="c"># who calls refunds, and what does it touch?</span>
+reinss callers createRefund --depth 2
+./src/billing/refunds.ts:41  createRefund
+  ./src/api/refunds.ts:12  POST /refunds
+  ./src/jobs/reconcile.ts:8  reconcile</pre>
+              </div>
+            </article>
+            <article class="card span-5">
+              <div class="icon">◎</div>
+              <h3>Surfaces, not guesses</h3>
+              <p>
+                APIs, pages, screens, and CLI commands detected from the frameworks you already use,
+                grouped by component and traced back to code.
+              </p>
+            </article>
+            <article class="card span-5">
+              <div class="icon">⇄</div>
+              <h3>Semantic diff</h3>
+              <p>
+                Moved, renamed, extracted, reformatted, or truly edited. Review the change, not the
+                whitespace.
+              </p>
+            </article>
+            <article class="card span-7">
+              <div class="icon">❖</div>
+              <h3>Knowledge with a memory</h3>
+              <p>
+                Specs, decisions, constraints, and how-tos as markdown nodes, linked to symbols and
+                diff ranges. OpenSpec imports read-only. Agents propose; humans accept.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="embed">
+        <div class="wrap">
+          <div class="embed embed-stacked">
+            <div class="embed-copy">
+              <p class="kicker">Embed everywhere</p>
+              <h2>Drop Reins into <em>your</em> product.</h2>
+              <p>
+                Every major view is a React component with an injectable client. Mount the knowledge
+                graph, the node reader, the semantic diff, or the whole review workspace in a host
+                app. No Node in the browser, no second API.
+              </p>
+              <div class="code">
+                <div class="code-bar"><i></i><i></i><i></i></div>
+                <pre><span class="k">import</span> &#123; KnowledgeGraph, MarkdownNodeView &#125; <span class="k">from</span> <span class="s">"@reinss/ui"</span>;
+
+<span class="c">// tree and node are plain JSON from your own API</span>
+&lt;<span class="k">KnowledgeGraph</span> tree=&#123;tree&#125; selected=&#123;address&#125; onSelect=&#123;setAddress&#125; /&gt;
+
+&lt;<span class="k">MarkdownNodeView</span> node=&#123;node&#125; onSave=&#123;save&#125; /&gt;</pre>
+              </div>
+              <p style="margin-top:18px;font-size:13.5px">
+                <a href="/docs/embed" style="color:var(--accent);font-weight:600">Read the embed guide →</a>
+              </p>
+            </div>
+            <div>
+              <div class="demo-shell" id="embed-demo">
+                <EmbedDemo client:only="react" />
+              </div>
+              <p class="demo-note">
+                Live components, mocked data. This is the real <code>@reinss/ui</code> package.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-soft">
+        <div class="wrap">
+          <div class="center">
+            <p class="kicker">Three tools, one repository</p>
+            <h2 class="section-title">Git, surfaces, and knowledge in one workspace.</h2>
+          </div>
+          <div class="three">
+            <article class="view-card">
+              <img src="/screens/ui-surfaces.png" alt="Reins surfaces view grouped by component" />
+              <div>
+                <h3>Surfaces</h3>
+                <p>Entry points by component, with flow and call graph for the selected API or page.</p>
+              </div>
+            </article>
+            <article class="view-card">
+              <img src="/screens/ui-diff.png" alt="Reins semantic diff view" />
+              <div>
+                <h3>Semantic diff</h3>
+                <p>Operations on symbols across a Git range, with risks and comments attached to the change.</p>
+              </div>
+            </article>
+            <article class="view-card">
+              <img src="/screens/ui-dark.png" alt="Reins dark mode workspace" />
+              <div>
+                <h3>Dark, quiet, local</h3>
+                <p>Warm paper by day, deep blue at night. Nothing leaves the machine unless you ask.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="wrap center">
+          <p class="kicker">Works with what you have</p>
+          <h2 class="section-title">No new editor. No database. No lock-in.</h2>
+          <p class="section-sub">
+            Reins wraps Trail as the only code graph, reads Git as the only history, and keeps
+            knowledge as markdown in your repository.
+          </p>
+          <div class="stack">
+            <span class="chip">TypeScript</span>
+            <span class="chip">JavaScript</span>
+            <span class="chip">React</span>
+            <span class="chip">Express</span>
+            <span class="chip">Hono</span>
+            <span class="chip">Next.js</span>
+            <span class="chip">React Router</span>
+            <span class="chip">FastAPI</span>
+            <span class="chip">Commander</span>
+            <span class="chip">OpenAPI</span>
+            <span class="chip">OpenSpec</span>
+            <span class="chip">MCP</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="download">
+        <div class="wrap">
+          <div class="download-card">
+            <div>
+              <h2>Start where you are.</h2>
+              <p>
+                Install the CLI, build the graph in one command, and open the desktop app when you
+                want the full workspace. macOS builds are on the download page. Windows and Linux builds are not published yet.
+              </p>
+              <div class="ctas" style="justify-content:flex-start;margin-top:24px">
+                <a class="btn btn-primary" href="/download">Download Reins</a>
+                <a class="btn btn-ghost" href="/docs/install">Install with npm</a>
+              </div>
+            </div>
+            <div class="platforms">
+              <div class="platform"><span>macOS</span><small>Apple silicon + Intel</small></div>
+              <div class="platform"><span>CLI</span><small>npm · Node 22+</small></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <span>© 2026 Reins. Local-first, MIT licensed.</span>
+        <span>
+          <a href="/docs">Docs</a> · <a href="/download">Download</a> · <a href={repo}>GitHub</a> ·
+          <a href={`${repo}/blob/main/LICENSE`}>License</a>
+        </span>
+      </div>
+    </footer>
+
+    <script>
+      document.querySelectorAll<HTMLButtonElement>(".copy-btn").forEach((button) => {
+        button.addEventListener("click", async () => {
+          const id = button.dataset.copy;
+          const source = id ? document.getElementById(id) : null;
+          if (!source) return;
+          await navigator.clipboard.writeText(source.textContent ?? "");
+          button.textContent = "Copied";
+          setTimeout(() => {
+            button.textContent = "Copy";
+          }, 1400);
+        });
+      });
+    </script>
+  </body>
+</html>

@@ -23,7 +23,7 @@ struct AppState {
     sidecar: Mutex<Option<Sidecar>>,
 }
 
-fn serve_script() -> Result<PathBuf, String> {
+fn serve_script(app: Option<&AppHandle>) -> Result<PathBuf, String> {
     if let Ok(path) = std::env::var("REINS_SERVE_SCRIPT") {
         let path = PathBuf::from(path);
         if path.exists() {
@@ -33,6 +33,15 @@ fn serve_script() -> Result<PathBuf, String> {
             "REINS_SERVE_SCRIPT points to a missing file: {}",
             path.display()
         ));
+    }
+
+    if let Some(app) = app {
+        if let Ok(dir) = tauri::Manager::path(app).resource_dir() {
+            let bundled = dir.join("serve.js");
+            if bundled.is_file() {
+                return Ok(bundled);
+            }
+        }
     }
 
     // CARGO_MANIFEST_DIR is apps/desktop/src-tauri at compile time.
@@ -170,7 +179,7 @@ async fn spawn_sidecar(app: Option<AppHandle>) -> Result<Sidecar, String> {
             ));
         }
     }
-    let script = serve_script()?;
+    let script = serve_script(app.as_ref())?;
     let mut child = Command::new(&node)
         .arg(script)
         .stdin(Stdio::piped())
@@ -406,7 +415,7 @@ mod tests {
 
     #[test]
     fn finds_the_local_sidecar() {
-        let path = serve_script().expect("serve.js should exist after pnpm build");
+        let path = serve_script(None).expect("serve.js should exist after pnpm build");
         assert!(path.ends_with("apps/cli/dist/serve.js"));
     }
 

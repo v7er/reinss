@@ -18,6 +18,7 @@ import { IconCheck, IconCopy, IconX } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { stripDuplicateHeading } from "./markdown.js";
 
 const nodeTypes: NodeType[] = ["spec", "decision", "constraint", "howto", "question"];
 
@@ -277,7 +278,7 @@ export function MarkdownNodeView({ node, onClose, onSave }: MarkdownNodeViewProp
               ),
             }}
           >
-            {node.body}
+            {stripDuplicateHeading(node.body, node.title)}
           </ReactMarkdown>
         </div>
       )}
