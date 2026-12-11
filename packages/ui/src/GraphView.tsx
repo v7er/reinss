@@ -183,7 +183,7 @@ export function GraphView({
         {showModeSwitch ? (
           <SegmentedControl
             size="xs"
-            radius="xl"
+            radius="md"
             value={mode}
             onChange={(value) => setMode(value as "graph" | "list")}
             data={[

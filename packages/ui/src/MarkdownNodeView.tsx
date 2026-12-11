@@ -125,7 +125,7 @@ export function MarkdownNodeView({ node, onClose, onSave }: MarkdownNodeViewProp
           <Group gap={4} wrap="nowrap">
             <SegmentedControl
               size="xs"
-              radius="xl"
+              radius="md"
               value={mode}
               onChange={(value) => setMode(value as "view" | "edit")}
               data={[
@@ -137,7 +137,7 @@ export function MarkdownNodeView({ node, onClose, onSave }: MarkdownNodeViewProp
               <Tooltip label="Close" position="left">
                 <ActionIcon
                   size="md"
-                  radius="xl"
+                  radius="md"
                   variant="subtle"
                   aria-label="Close node"
                   onClick={onClose}

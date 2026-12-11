@@ -1,58 +1,56 @@
 :root {
-  --sl-font:
-    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial,
-    sans-serif;
-  --sl-font-mono: "SF Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --sl-color-accent-low: #d6ebff;
-  --sl-color-accent: #0071e3;
-  --sl-color-accent-high: #003f88;
-  --sl-color-white: #1d1d1f;
-  --sl-color-gray-1: #1d1d1f;
-  --sl-color-gray-2: #424245;
-  --sl-color-gray-3: #6e6e73;
-  --sl-color-gray-4: #86868b;
-  --sl-color-gray-5: #d2d2d7;
-  --sl-color-gray-6: #e8e8ed;
+  --sl-font: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --sl-font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --sl-color-accent-low: #eef3ff;
+  --sl-color-accent: #2d6df9;
+  --sl-color-accent-high: #1f5ae0;
+  --sl-color-white: #0a0a0a;
+  --sl-color-gray-1: #0a0a0a;
+  --sl-color-gray-2: #3f3f46;
+  --sl-color-gray-3: #666666;
+  --sl-color-gray-4: #71717a;
+  --sl-color-gray-5: #d4d4d8;
+  --sl-color-gray-6: #e4e4e7;
   --sl-color-gray-7: #f5f5f7;
-  --sl-color-black: #fbfbfd;
-  --sl-color-bg: #fbfbfd;
-  --sl-color-bg-nav: rgba(251, 251, 253, 0.8);
+  --sl-color-black: #ffffff;
+  --sl-color-bg: #ffffff;
+  --sl-color-bg-nav: #ffffff;
   --sl-color-bg-sidebar: #f5f5f7;
-  --sl-color-hairline: rgba(0, 0, 0, 0.08);
-  --sl-color-hairline-light: rgba(0, 0, 0, 0.06);
-  --sl-color-hairline-shade: rgba(0, 0, 0, 0.12);
-  --sl-shadow-md: 0 12px 32px rgba(0, 0, 0, 0.08);
+  --sl-color-hairline: #e4e4e7;
+  --sl-color-hairline-light: #f4f4f5;
+  --sl-color-hairline-shade: #d4d4d8;
+  --sl-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
 }
 
 :root[data-theme="dark"] {
-  --sl-color-accent-low: #062b4d;
-  --sl-color-accent: #2997ff;
-  --sl-color-accent-high: #a8d4ff;
-  --sl-color-white: #f5f5f7;
-  --sl-color-gray-1: #f5f5f7;
-  --sl-color-gray-2: #d2d2d7;
-  --sl-color-gray-3: #a1a1a6;
-  --sl-color-gray-4: #86868b;
-  --sl-color-gray-5: #424245;
+  --sl-color-accent-low: #16203a;
+  --sl-color-accent: #5c8cff;
+  --sl-color-accent-high: #7aa2ff;
+  --sl-color-white: #f4f4f5;
+  --sl-color-gray-1: #f4f4f5;
+  --sl-color-gray-2: #d4d4d8;
+  --sl-color-gray-3: #a1a1aa;
+  --sl-color-gray-4: #71717a;
+  --sl-color-gray-5: #3f3f46;
   --sl-color-gray-6: #1c1c1f;
-  --sl-color-gray-7: #101014;
-  --sl-color-black: #000;
-  --sl-color-bg: #000;
-  --sl-color-bg-nav: rgba(0, 0, 0, 0.78);
-  --sl-color-bg-sidebar: #0b0b0f;
-  --sl-color-hairline: rgba(255, 255, 255, 0.1);
-  --sl-color-hairline-light: rgba(255, 255, 255, 0.07);
-  --sl-color-hairline-shade: rgba(255, 255, 255, 0.16);
+  --sl-color-gray-7: #151517;
+  --sl-color-black: #0b0b0c;
+  --sl-color-bg: #0b0b0c;
+  --sl-color-bg-nav: #0b0b0c;
+  --sl-color-bg-sidebar: #151517;
+  --sl-color-hairline: #2a2a2e;
+  --sl-color-hairline-light: #1c1c1f;
+  --sl-color-hairline-shade: #3f3f46;
 }
 
 header.header {
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--sl-color-hairline);
 }
 
 .site-title {
-  letter-spacing: -0.02em;
-  font-weight: 650;
+  letter-spacing: -0.015em;
+  font-weight: 600;
+  color: var(--sl-color-white);
 }
 
 .sl-markdown-content {
@@ -67,12 +65,12 @@ header.header {
 }
 
 .sl-markdown-content :not(pre) > code {
-  border-radius: 6px;
-  background: var(--sl-color-gray-6);
+  border-radius: 4px;
+  background: var(--sl-color-gray-7);
 }
 
 .sl-markdown-content pre {
-  border-radius: 14px;
+  border-radius: 10px;
   border: 1px solid var(--sl-color-hairline);
 }
 
@@ -91,4 +89,20 @@ header.header {
 
 .right-sidebar {
   border-inline-start-color: var(--sl-color-hairline);
+}
+
+/* Active nav is a tint and a marker, not a filled blue block. */
+.sidebar a[aria-current="page"],
+.sidebar a[aria-current="page"]:hover {
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-accent-high);
+  font-weight: 600;
+}
+
+.sidebar a[aria-current="page"]::before {
+  content: "";
+  inline-size: 3px;
+  block-size: 1em;
+  border-radius: 2px;
+  background: var(--sl-color-accent);
 }

@@ -230,7 +230,7 @@ export function DiffViewer({ range, height = 560, files, fill = false }: DiffVie
           placeholder="Filter files"
           aria-label="Filter files"
           size="xs"
-          radius="xl"
+          radius="md"
           leftSection={<IconSearch size={14} />}
           mb="xs"
         />

@@ -245,7 +245,7 @@ export function GitTreeViewer({
       dimmed: styles.getPropertyValue("--mantine-color-dimmed").trim() || "#666666",
       hairline: styles.getPropertyValue("--reins-hairline").trim() || "#e6e6e6",
       soft: styles.getPropertyValue("--reins-soft").trim() || "#fff2d0",
-      surface: styles.getPropertyValue("--mantine-color-body").trim() || "#fffbf1",
+      surface: styles.getPropertyValue("--mantine-color-body").trim() || "#ffffff",
       accent: styles.getPropertyValue("--reins-accent").trim() || "#1f5f8b",
     };
     const frame = requestAnimationFrame(() => {

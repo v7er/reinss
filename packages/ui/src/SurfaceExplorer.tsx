@@ -129,7 +129,7 @@ export function SurfaceExplorer({ kind, framework, height = "100%" }: SurfaceExp
           onChange={(event) => setQuery(event.currentTarget.value)}
           placeholder="Filter routes, pages, commands"
           aria-label="Filter surfaces"
-          radius="xl"
+          radius="md"
           leftSection={<IconSearch size={16} />}
           style={{ flex: 1, maxWidth: 420 }}
         />
@@ -142,7 +142,7 @@ export function SurfaceExplorer({ kind, framework, height = "100%" }: SurfaceExp
             aria-label="Filter by component"
             clearable
             searchable
-            radius="xl"
+            radius="md"
             style={{ width: 220 }}
           />
           <Switch

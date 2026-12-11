@@ -10,6 +10,5 @@
     "enabled": true
   },
   "workers_dev": true,
-  // Add this once v7e.info is a zone in the Cloudflare account:
-  // "routes": [{ "pattern": "reins.v7e.info", "custom_domain": true }]
+  "routes": [{ "pattern": "reins.20plus.app", "custom_domain": true }]
 }

@@ -223,7 +223,7 @@ Accepted decisions are binding until a new decision record supersedes them. Reje
 
 ### ADR-018 Mantine and an Apple-style shell
 
-**Status:** accepted.
+**Status:** superseded by ADR-023.
 
 **Context.** The first shell used hand-written CSS and a top bar. It worked, but the visual language was generic and the top bar competed with the command palette for navigation.
 
@@ -290,6 +290,18 @@ Accepted decisions are binding until a new decision record supersedes them. Reje
 - Adding an embedding model later needs a new decision record, not a flag.
 
 **Rejected.** SQLite FTS5 (native dependency and second database), embeddings (model dependency, network or bundled runtime).
+
+### ADR-023 The 20plus design system replaces the Apple-style palette
+
+**Status:** accepted. Supersedes the palette and chrome parts of ADR-018.
+
+**Context.** Reins ships beside the other 20plus products, whose marks and sites share one design system. The warm paper theme and the blue/green gradient mark read as a different family, and the glow, grain, and pill shapes broke the family rules.
+
+**Decision.** Adopt the 20plus system in `DESIGN.md`: paper `#FFFFFF` or carbon `#0B0B0C`, one signal blue `#2D6DF9` (`#5C8CFF` on dark), ink `#0A0A0A`, 10/14/20px radii, Inter with a system fallback, flat surfaces with 1px hairlines, and no gradient, glow, grain, glass, or decorative background. Replace the gradient mark with the family `reins` lockup: `_white` on light surfaces and `_black` on dark surfaces. Mantine stays as the component layer, and `Cmd+K` stays the only navigation.
+
+**Consequences.** The app, the docs, and the landing page read as one family. The old gradient asset, the Three.js hero graph, the warm palette, and the translucent nav are removed. The visual language is documented in `DESIGN.md`, and a change to a token now has one source.
+
+**Rejected.** Keeping the warm theme behind a toggle (two design systems), and recoloring the gradient mark (the family forbids recoloring a shipped lockup).
 
 ## 2. Rejected ideas
 

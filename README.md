@@ -21,6 +21,7 @@ Reins is built on [Trail](https://github.com/trailhq) as the code graph. It does
 | [docs/05-phase-1-foundation.md](docs/05-phase-1-foundation.md) | The detailed build plan for the small-codebase phase: layout, modules, tests, budgets, demo. |
 | [docs/06-ai-harness.md](docs/06-ai-harness.md) | The agent layer: AGENTS.md, project skills, MCP tools, context packs, evaluation, approval gates. |
 | [docs/07-decisions-and-risks.md](docs/07-decisions-and-risks.md) | Accepted architecture decisions, rejected ideas, open questions, risk register, spikes to run. |
+| [DESIGN.md](DESIGN.md) | The 20plus design system as applied to Reins: tokens, type, layout, logo files, component rules. |
 | [AGENTS.md](AGENTS.md) | The rules an agent follows in this repository. |
 | [RULES.md](RULES.md) | Package whitelist and performance rules. Read before adding a dependency or a scan. |
 | `openspec/` | Project brief, requirements, technical decisions, and change plans. Read first when present. |
@@ -122,7 +123,7 @@ The implementation follows the same boundaries the spec set: one Trail adapter, 
 
 ![Reins semantic diff](docs/assets/ui-diff.png)
 
-Mantine theme with a warm paper light mode and the original dark/blue mode. The homepage is recent tools, open git-appraise reviews that need you, and `Cmd+K`. No top bar. `Cmd+K` opens the Spotlight palette. The workspace has three tools: Git (changes, review, history tree, reviews, branches, tags, worktrees), Surfaces (entry points by component, flow, call graph), and Knowledge (studio, check).
+Mantine theme on the 20plus system: paper white or carbon black, one signal blue, flat surfaces with hairline borders (see [DESIGN.md](DESIGN.md)). The homepage is recent tools, open git-appraise reviews that need you, and `Cmd+K`. No top bar. `Cmd+K` opens the Spotlight palette. The workspace has three tools: Git (changes, review, history tree, reviews, branches, tags, worktrees), Surfaces (entry points by component, flow, call graph), and Knowledge (studio, check).
 
 ## Product principles
 

@@ -126,8 +126,8 @@ The only writer of payout records is \`services/payouts\`. Billing calls it; it 
 
 const theme = createTheme({
   primaryColor: "blue",
-  fontFamily:
-    '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+  fontFamily: 'Inter, "Helvetica Neue", Helvetica, Arial, sans-serif',
+  defaultRadius: "md",
 });
 
 export default function EmbedDemo() {

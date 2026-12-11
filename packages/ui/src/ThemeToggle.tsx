@@ -15,7 +15,7 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
       <ActionIcon
         className={className}
         size="lg"
-        radius="xl"
+        radius="md"
         variant="default"
         aria-label={`Switch to ${next} theme`}
         onClick={() => setColorScheme(next)}

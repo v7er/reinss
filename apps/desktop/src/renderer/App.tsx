@@ -101,7 +101,8 @@ import {
   useRef,
   useState,
 } from "react";
-import appIcon from "./assets/app-icon.png";
+import appIconLight from "./assets/app-icon.png";
+import appIconDark from "./assets/app-icon-dark.png";
 import {
   closeRepository,
   createTauriClient,
@@ -195,7 +196,7 @@ function ToolPage({
             variant="subtle"
             color="gray"
             size="lg"
-            radius="xl"
+            radius="md"
             aria-label="Back"
             onClick={onBack}
           >
@@ -245,7 +246,7 @@ function GraphTool({ initial }: { initial: { symbolId: string } | null }) {
           onChange={(event) => setQuery(event.currentTarget.value)}
           placeholder="Search a symbol, then pick a root"
           aria-label="Search symbols"
-          radius="xl"
+          radius="md"
           leftSection={<IconSearch size={16} />}
           style={{ flex: 1, maxWidth: 480 }}
         />
@@ -407,11 +408,11 @@ function FlowTool({ target, onTarget }: { target: string; onTarget: (value: stri
           onChange={(event) => setInput(event.currentTarget.value)}
           placeholder="Route, surface ID, or symbol ID"
           aria-label="Flow target"
-          radius="xl"
+          radius="md"
           leftSection={<IconRoute size={16} />}
           style={{ flex: 1, maxWidth: 480 }}
         />
-        <Button radius="xl" onClick={() => onTarget(input)}>
+        <Button radius="md" onClick={() => onTarget(input)}>
           Trace
         </Button>
         <Switch
@@ -425,7 +426,7 @@ function FlowTool({ target, onTarget }: { target: string; onTarget: (value: stri
         ) : null}
         <SegmentedControl
           size="xs"
-          radius="xl"
+          radius="md"
           value={view}
           onChange={(value) => setView(value as "file" | "graph")}
           data={[
@@ -705,11 +706,11 @@ function GitChanges({ onChanged }: { onChanged: () => void }) {
           onChange={(event) => setMessage(event.currentTarget.value)}
           placeholder="Commit message"
           aria-label="Commit message"
-          radius="xl"
+          radius="md"
           style={{ flex: 1 }}
         />
         <Button
-          radius="xl"
+          radius="md"
           disabled={busy || !message.trim() || staged === 0}
           onClick={() =>
             void act(async () => {
@@ -1734,13 +1735,16 @@ function HomeTool({
   return (
     <Stack gap="lg" maw={620} mx="auto" py="xl">
       <Group gap="md" align="flex-start" wrap="nowrap">
-        <img
-          src={appIcon}
-          alt=""
-          width={64}
-          height={64}
-          style={{ borderRadius: 16, flexShrink: 0 }}
-        />
+        <picture style={{ flexShrink: 0 }}>
+          <source srcSet={appIconDark} media="(prefers-color-scheme: dark)" />
+          <img
+            src={appIconLight}
+            alt=""
+            width={64}
+            height={64}
+            style={{ borderRadius: "22%", display: "block" }}
+          />
+        </picture>
         <Stack gap={2} style={{ minWidth: 0 }} pt={2}>
           <Title
             order={2}
@@ -1862,14 +1866,14 @@ function FloatingControls({
     <Paper className="app-controls" radius="xl" shadow="lg" withBorder>
       <Group gap={2} p={4}>
         <Tooltip label="Home" position="top">
-          <ActionIcon size="lg" radius="xl" variant="subtle" aria-label="Home" onClick={onHome}>
+          <ActionIcon size="lg" radius="md" variant="subtle" aria-label="Home" onClick={onHome}>
             <IconHome size={18} />
           </ActionIcon>
         </Tooltip>
         <Tooltip label="Command palette" position="top">
           <ActionIcon
             size="lg"
-            radius="xl"
+            radius="md"
             variant="subtle"
             aria-label="Command palette"
             onClick={onCommand}
@@ -1880,7 +1884,7 @@ function FloatingControls({
         <Tooltip label="Settings" position="top">
           <ActionIcon
             size="lg"
-            radius="xl"
+            radius="md"
             variant="subtle"
             aria-label="Settings"
             onClick={onSettings}
@@ -1891,7 +1895,7 @@ function FloatingControls({
         <Tooltip label={syncLabel} position="top">
           <ActionIcon
             size="lg"
-            radius="xl"
+            radius="md"
             variant="subtle"
             aria-label="Refresh all"
             aria-busy={syncState === "syncing"}
@@ -2364,13 +2368,21 @@ function Workspace({
                   disabled={Boolean(switching)}
                   onClick={() => void switchRepo(path)}
                 >
-                  <Group gap="sm" wrap="nowrap" style={{ flexShrink: 0, maxWidth: "50%", minWidth: 0 }}>
+                  <Group
+                    gap="sm"
+                    wrap="nowrap"
+                    style={{ flexShrink: 0, maxWidth: "50%", minWidth: 0 }}
+                  >
                     <IconFolder size={16} style={{ flexShrink: 0 }} />
                     <Text size="sm" fw={550} truncate title={path} style={{ minWidth: 0 }}>
                       {repoLabel(path)}
                     </Text>
                   </Group>
-                  <Group gap="xs" wrap="nowrap" style={{ flex: 1, minWidth: 0, justifyContent: "flex-end" }}>
+                  <Group
+                    gap="xs"
+                    wrap="nowrap"
+                    style={{ flex: 1, minWidth: 0, justifyContent: "flex-end" }}
+                  >
                     <Text size="xs" c="dimmed" ff="monospace" truncate title={path}>
                       {tailPath(path)}
                     </Text>

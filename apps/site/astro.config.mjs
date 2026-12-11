@@ -3,13 +3,18 @@ import starlight from "@astrojs/starlight";
 import react from "@astrojs/react";
 
 export default defineConfig({
-  site: "https://reins.v7e.info",
+  site: "https://reins.20plus.app",
   integrations: [
     starlight({
       title: "Reins",
       description:
         "Local-first code intelligence: graph, surfaces, semantic diff, and the intent behind the code. CLI, MCP, desktop, and embeddable React components.",
       favicon: "/favicon.png",
+      logo: {
+        light: "./public/reins_white_320.png",
+        dark: "./public/reins_black_320.png",
+        replacesTitle: false,
+      },
       customCss: ["./src/styles/starlight.css"],
       social: [
         {

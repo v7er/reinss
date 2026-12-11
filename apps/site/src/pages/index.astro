@@ -3,7 +3,6 @@ import "@mantine/core/styles.css";
 import "@reinss/ui/styles.css";
 import "../styles/landing.css";
 import EmbedDemo from "../components/EmbedDemo.tsx";
-import GraphBackground from "../components/GraphBackground.tsx";
 
 const repo = "https://github.com/v7er/reinss";
 const install = "npx @reinss/cli bootstrap .";
@@ -27,14 +26,14 @@ const install = "npx @reinss/cli bootstrap .";
     <meta property="og:image" content="/og.png" />
     <meta property="og:type" content="website" />
     <link rel="icon" href="/favicon.png" type="image/png" />
-    <link rel="canonical" href="https://reins.v7e.info/" />
+    <link rel="canonical" href="https://reins.20plus.app/" />
   </head>
   <body class="landing">
     <header class="nav">
       <div class="wrap nav-inner">
         <a class="brand" href="/">
-          <img class="brand-mark" src="/favicon.png" alt="" width="42" height="42" />
-          Reins
+          <img class="brand-mark is-light" src="/reins_white_320.png" alt="Reins" width="36" height="36" />
+          <img class="brand-mark is-dark" src="/reins_black_320.png" alt="Reins" width="36" height="36" />
         </a>
         <nav class="nav-links" aria-label="Primary">
           <a href="/docs">Docs</a>
@@ -48,7 +47,6 @@ const install = "npx @reinss/cli bootstrap .";
 
     <main>
       <section class="hero">
-        <GraphBackground client:only="react" />
         <div class="wrap">
           <span class="pill"><span class="pill-dot"></span> Local-first. No account. No cloud.</span>
           <h1>See the code.<br />Keep the <em>intent</em>.</h1>
@@ -90,7 +88,6 @@ const install = "npx @reinss/cli bootstrap .";
 
           <div class="bento">
             <article class="card card-hero span-7">
-              <div class="icon">◈</div>
               <h3>A code graph you can question</h3>
               <p>
                 Symbols, callers, callees, imports, and blast radius from Trail. Ask for the two
@@ -106,7 +103,6 @@ reinss callers createRefund --depth 2
               </div>
             </article>
             <article class="card span-5">
-              <div class="icon">◎</div>
               <h3>Surfaces, not guesses</h3>
               <p>
                 APIs, pages, screens, and CLI commands detected from the frameworks you already use,
@@ -114,7 +110,6 @@ reinss callers createRefund --depth 2
               </p>
             </article>
             <article class="card span-5">
-              <div class="icon">⇄</div>
               <h3>Semantic diff</h3>
               <p>
                 Moved, renamed, extracted, reformatted, or truly edited. Review the change, not the
@@ -122,7 +117,6 @@ reinss callers createRefund --depth 2
               </p>
             </article>
             <article class="card span-7">
-              <div class="icon">❖</div>
               <h3>Knowledge with a memory</h3>
               <p>
                 Specs, decisions, constraints, and how-tos as markdown nodes, linked to symbols and
@@ -194,7 +188,7 @@ reinss callers createRefund --depth 2
               <img src="/screens/theme-split.webp" alt="The same Reins surfaces view split between light and dark themes" />
               <div>
                 <h3>Light and dark</h3>
-                <p>The same workspace in warm paper or deep blue. It follows your system, or you pick.</p>
+                <p>The same workspace in paper white or carbon black. It follows your system, or you pick.</p>
               </div>
             </article>
           </div>

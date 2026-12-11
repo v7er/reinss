@@ -504,7 +504,7 @@ export function KnowledgeStudio({
               onChange={(event) => setQuery(event.currentTarget.value)}
               placeholder="Search knowledge"
               aria-label="Search knowledge"
-              radius="xl"
+              radius="md"
               style={{ flex: 1 }}
             />
             <Button
@@ -519,7 +519,7 @@ export function KnowledgeStudio({
         </form>
         <SegmentedControl
           size="xs"
-          radius="xl"
+          radius="md"
           value={view}
           aria-label="Knowledge view"
           onChange={(value) => {

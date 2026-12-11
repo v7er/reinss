@@ -171,7 +171,7 @@ export function GitRefs({ onChanged }: GitRefsProps) {
             { label: "Tags", value: "tags" },
             { label: "Worktrees", value: "worktrees" },
           ]}
-          radius="xl"
+          radius="md"
         />
         <Tooltip label="Reload refs" position="left">
           <ActionIcon

@@ -1,20 +1,19 @@
 import { createTheme } from "@mantine/core";
 
 export const reinsTheme = createTheme({
-  fontFamily:
-    '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif',
-  fontFamilyMonospace: 'ui-monospace, "SF Mono", Menlo, Monaco, monospace',
+  fontFamily: 'Inter, "Helvetica Neue", Helvetica, Arial, sans-serif',
+  fontFamilyMonospace: '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
   primaryColor: "blue",
-  primaryShade: { light: 7, dark: 5 },
-  defaultRadius: "lg",
+  primaryShade: { light: 6, dark: 4 },
+  defaultRadius: "md",
+  radius: { xs: "4px", sm: "6px", md: "10px", lg: "14px", xl: "20px" },
   headings: {
-    fontFamily:
-      '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif',
-    fontWeight: "600",
+    fontFamily: 'Inter, "Helvetica Neue", Helvetica, Arial, sans-serif',
+    fontWeight: "700",
   },
   components: {
-    Button: { defaultProps: { radius: "xl" } },
-    Paper: { defaultProps: { radius: "lg", withBorder: true, className: "reins-glow" } },
+    Button: { defaultProps: { radius: "md" } },
+    Paper: { defaultProps: { radius: "lg", withBorder: true } },
     TextInput: { defaultProps: { radius: "md" } },
     Badge: { defaultProps: { radius: "sm" } },
   },

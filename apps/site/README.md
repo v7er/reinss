@@ -38,17 +38,17 @@ come from `dist`; there is no server code.
 
 ## Custom domain
 
-`reins.v7e.info` works only when `v7e.info` is a zone in the same Cloudflare account.
+`reins.20plus.app` works only when `20plus.app` is a zone in the same Cloudflare account.
 
 1. Cloudflare dashboard, with the account from `wrangler whoami`: **Add a site**, enter
-   `v7e.info`, choose the Free plan.
+   `20plus.app`, choose the Free plan.
 2. Copy the two nameservers Cloudflare shows.
-3. At the registrar for `v7e.info`, replace the nameservers with those two. Wait for the zone
+3. At the registrar for `20plus.app`, replace the nameservers with those two. Wait for the zone
    status to become **Active**.
-4. Uncomment the route in `wrangler.jsonc`:
+4. The custom domain is already declared in `wrangler.jsonc`:
 
    ```jsonc
-   "routes": [{ "pattern": "reins.v7e.info", "custom_domain": true }]
+   "routes": [{ "pattern": "reins.20plus.app", "custom_domain": true }]
    ```
 
 5. Deploy again:

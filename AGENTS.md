@@ -15,6 +15,7 @@ This repository holds **Reins**, a local-first desktop app and React component s
 7. [docs/04-roadmap.md](docs/04-roadmap.md) and [docs/05-phase-1-foundation.md](docs/05-phase-1-foundation.md) before proposing work.
 8. [docs/06-ai-harness.md](docs/06-ai-harness.md) for agent tools and skills.
 9. [docs/07-decisions-and-risks.md](docs/07-decisions-and-risks.md) before reopening a settled question.
+10. [DESIGN.md](DESIGN.md) before any change to colors, type, layout, components, or logo assets.
 
 ## Phase discipline
 

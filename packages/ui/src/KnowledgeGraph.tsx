@@ -11,7 +11,7 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import "@xyflow/react/dist/style.css";
 import { ActionIcon, Group, Stack, Text, UnstyledButton } from "@mantine/core";
-import type { KnowledgeTree, KnowledgeTreeNode, NodeType } from "@reinss/core";
+import type { KnowledgeTree, KnowledgeTreeNode } from "@reinss/core";
 import { IconCheck, IconEye, IconEyeOff, IconPencil, IconPlus } from "@tabler/icons-react";
 
 const NODE_WIDTH = 220;
@@ -20,14 +20,6 @@ const DIR_PAD = 16;
 const DIR_HEADER = 34;
 const GAP = 16;
 const MAX_COLUMNS = 3;
-
-const typeColor: Record<NodeType, string> = {
-  spec: "blue",
-  decision: "grape",
-  constraint: "orange",
-  howto: "teal",
-  question: "yellow",
-};
 
 type Side = "top" | "right" | "bottom" | "left";
 
@@ -81,10 +73,9 @@ type StepEdgeType = Edge & {
 function KnowledgeNodeCard({ data }: NodeProps<Node<KnowledgeNodeData>>) {
   const { node, selected, onCreate } = data;
   const fileName = node.address.split("/").pop() || node.title;
-  const fill = data.core ? "teal" : typeColor[node.type];
-  const textColor = "var(--mantine-color-black)";
-  const metaColor = "var(--mantine-color-gray-9)";
-  const background = `var(--mantine-color-${fill}-2)`;
+  const textColor = "var(--reins-ink)";
+  const metaColor = "var(--mantine-color-dimmed)";
+  const background = data.core ? "var(--reins-soft)" : "var(--reins-surface)";
   return (
     <div
       style={{
@@ -92,14 +83,10 @@ function KnowledgeNodeCard({ data }: NodeProps<Node<KnowledgeNodeData>>) {
         width: NODE_WIDTH,
         minHeight: NODE_HEIGHT,
         padding: "8px 10px",
-        borderRadius: 12,
+        borderRadius: 10,
         background,
-        border: `${data.core ? 2 : 1}px solid var(--mantine-color-${fill}-2)`,
-        boxShadow: selected
-          ? "0 0 0 2px var(--mantine-color-blue-5)"
-          : data.core
-            ? "0 0 0 3px color-mix(in srgb, var(--mantine-color-teal-4) 18%, transparent)"
-            : "none",
+        border: data.core ? "2px solid var(--reins-accent)" : "1px solid var(--reins-hairline)",
+        boxShadow: selected ? "0 0 0 2px var(--reins-accent)" : "none",
         opacity: node.status === "proposed" ? 0.85 : 1,
       }}
       title={`${node.title} — ${node.type}${node.status === "proposed" ? " (proposed)" : ""}\n${node.address}`}
@@ -185,13 +172,11 @@ function DirectoryGroup({ data }: NodeProps<Node<DirectoryData>>) {
         style={{
           width: "100%",
           height: "100%",
-          borderRadius: 16,
+          borderRadius: 14,
           border: data.selected
-            ? "1.5px solid var(--mantine-color-blue-5)"
+            ? "1.5px solid var(--reins-accent)"
             : "1px dashed var(--reins-hairline-strong)",
-          background: data.selected
-            ? "color-mix(in srgb, var(--mantine-color-blue-1) 45%, transparent)"
-            : "color-mix(in srgb, var(--reins-paper-2) 12%, transparent)",
+          background: data.selected ? "var(--reins-soft)" : "transparent",
           padding: DIR_PAD,
           cursor: "pointer",
         }}
