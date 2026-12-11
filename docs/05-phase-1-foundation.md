@@ -135,7 +135,7 @@ This is a target, not a proof of work. Files may be merged when a file would hol
 | Lint and format | Biome 2 | One binary, one config, no ESLint and Prettier pair. |
 | Tests | Vitest | Fast, ESM-native, no separate transform. |
 | Desktop build | Tauri + Vite | Rust shell, system webview, Vite HMR renderer. |
-| Packaging | Tauri bundler | Phase 6. Bundle disabled in the MVP. |
+| Packaging | Tauri bundler | Phase 6. macOS bundles ship; Windows and Linux remain. |
 | UI | React 19 and Vite | Same renderer as any host app. |
 | Graph view | `@xyflow/react` plus `dagre` | Small, embeddable, deterministic layout. |
 | Desktop smoke | Tauri binary smoke (dev only) | Launches the built app and asserts the vertical slice. |
@@ -613,6 +613,6 @@ Run this on a real repository, not only the fixture, and record it.
 - There is no watcher, so status refresh is manual or on request.
 - There is no settings screen; theme is read from config and the system.
 - There is no packaging, update channel, or signing.
-- There is no LLM code path at all, not even a disabled stub. The interface is designed in `06`; code arrives in Phase 6.
+- There is no LLM code path in Phase 1. The interface is designed in `06`; the first LLM code arrived in Phase 7.
 
-Leaving these out is the point. A smaller Phase 1 is what makes Phases 2 through 6 affordable.
+Leaving these out is the point. A smaller Phase 1 is what makes Phases 2 through 7 affordable.

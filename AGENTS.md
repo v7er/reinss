@@ -2,7 +2,7 @@
 
 This repository holds **Reins**, a local-first desktop app and React component set for code structure, project intent, and semantic review. It is built on Trail for the code graph and reads OpenSpec files as knowledge.
 
-**Current state: implemented MVP.** The workspace, core, Trail adapter, surface scanners, semantic diff, knowledge ledger, CLI, MCP server, embeddable React components, and Tauri shell exist. Phase 6 hardening (packaging, Windows/Linux) remains; the file watcher is in.
+**Current state: implemented MVP.** The workspace, core, Trail adapter, surface scanners, semantic diff, knowledge ledger, CLI, MCP server, embeddable React components, and Tauri shell exist. macOS desktop builds ship. Windows/Linux builds, signing and notarization, OpenAPI YAML, Expo, package export surfaces, and LLM summaries remain; Phase 6 is partial, and the file watcher is in.
 
 ## Read order
 
@@ -18,8 +18,8 @@ This repository holds **Reins**, a local-first desktop app and React component s
 
 ## Phase discipline
 
-- Phases 0 through 5 are implemented. Phase 6 is partial.
-- Do not add a Phase 6 feature (watcher, packaging, Windows/Linux) without a request.
+- Phases 0 through 5 and Phase 7 are implemented. Phase 6 is partial.
+- Do not add a Phase 6 feature (Windows/Linux builds, signing, OpenAPI YAML, Expo, package export surfaces, LLM summaries) without a request.
 - A phase is done only when its exit gate in `04` passes with recorded evidence.
 - If a request conflicts with a decision in `07`, name the decision and ask before proceeding.
 
@@ -49,7 +49,7 @@ These are not preferences. Breaking one is a defect.
 4. **No Node in UI.** `@reinss/ui` never imports `@reinss/node`, Tauri, or `node:*`.
 5. **Markdown is the knowledge source.** Nodes live in `.reins/knowledge/` as a directory tree, one markdown file per intent, with guidance in `_` files and a `template.md` at the root. OpenSpec under `openspec/` is read-only. Caches, including the knowledge index, are disposable.
 6. **No silent installs or builds.** Reins detects Trail and asks. It never installs it, never builds a graph in the background.
-7. **No network by default.** Indexing, graph, diff, knowledge, and check work offline. LLM features are opt-in and arrive in Phase 6.
+7. **No network by default.** Indexing, graph, diff, knowledge, and check work offline. LLM features are opt-in and arrived in Phase 7.
 8. **No repository code execution.** Parse and read only. Trail and Git are the only child processes.
 9. **Repository-relative paths.** Absolute paths appear only in local session state and are omitted from agent output.
 10. **Small code wins ties.** Fewer packages, dependencies, and states. The phase budget is a gate.

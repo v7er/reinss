@@ -2,7 +2,7 @@
 
 Working tracker for the three product parts: Git GUI, surfaces grouped by C1 component, and knowledge that people and agents read first. `docs/04-roadmap.md` stays the phase record; this file is the live gap list.
 
-Review date: 2026-11-19. Baseline: 58 tests, 7 surface detectors, 3 desktop tools.
+Review date: 2026-12-09. Baseline: 149 tests, 7 surface detectors, 3 desktop tools.
 
 Status words:
 
@@ -38,7 +38,7 @@ Top gaps, in user-value order:
 | --- | --- | --- |
 | Git | Changes, Diff, Review, History, Reviews | Status, stage, unstage, commit, log, commit diff, branches, tags, worktrees, and git-appraise review listing work. |
 | Surfaces | Entry points, Flow, Graph | Entry points grouped and filtered by component. Flow and Graph work for code surfaces. |
-| Knowledge | Notes, Check | Read-only board and check report. |
+| Knowledge | Notes, Check, Studio | Notes and check are read-only; the studio creates, edits, accepts, comments, and previews nodes. |
 
 Home stays the launcher. Deep links route into the owning tool and sub-view.
 
@@ -134,11 +134,13 @@ Home stays the launcher. Deep links route into the owning tool and sub-view.
 - `reins pack` harness pack and 12 MCP tools.
 - Bootstrap: config, knowledge folders, graph, surfaces.
 - `KnowledgeBoard` card view with a note detail pane.
+- Authoring in the studio and CLI: create, edit and save, accept a proposal, comment, and clean.
+- `reins knowledge context <path>` for a component-scoped pack.
 
 ### Partial
 
 - **Check.** No drift detection. `SYMBOL_MOVED` exists in the check codes and is never emitted. A note does not know its symbol moved, its file changed, or its surface disappeared.
-- **Board.** Read-only. No create, edit, accept, reject, or status transition. Drag positions are not persisted.
+- **Board.** The card board is read-only. Drag positions are not persisted.
 - **Backlinks.** Computed and not shown.
 - **Constraints.** Only `forbidden-import` and `forbidden-call`.
 
@@ -153,8 +155,8 @@ Home stays the launcher. Deep links route into the owning tool and sub-view.
 
 - [ ] **K1 Knowledge home.** Brief, active changes, constraints, decisions, stale links, surfaces by component. Proof: desktop walkthrough and `reins context --json`.
 - [ ] **K2 Drift detection.** Symbol moved or gone, file changed since the note, surface gone. Emit `SYMBOL_MOVED`. Proof: `reins check --scope knowledge+code` reports it on a fixture.
-- [ ] **K3 Authoring.** Create, edit, accept, reject, status transitions. Proof: a test that accepts a proposal and moves the file.
-- [ ] **K4 Agent entry.** `reins context <intent>`, generated `AGENTS.md` knowledge section, per-component pack. Proof: `reins context "add a refund"` under the token cap.
+- [x] **K3 Authoring.** Create, edit, save, accept, comment, and clean, in the studio and CLI. Proof: `knowledge-tree` accept and write tests.
+- [ ] **K4 Agent entry.** `reins context <intent>`, generated `AGENTS.md` knowledge section, per-component pack. `reinss knowledge context <path>` is the partial step. Proof: `reins context "add a refund"` under the token cap.
 - [ ] **K5 Backlinks and note detail.** Show backlinks and linked symbols, surfaces, and files. Proof: desktop walkthrough.
 - [ ] **K6 Constraint coverage.** Add `forbidden-path`, `required-file`, and naming rules with pass, fail, and not-applicable. Proof: fixture tests for each rule.
 - [ ] **K7 Persist board positions.** Store positions in local state, not in the note. Proof: reload keeps positions.
@@ -164,7 +166,7 @@ Home stays the launcher. Deep links route into the owning tool and sub-view.
 - [ ] **T1 UI tests.** No component tests exist. Add a memory client and render tests for the three tools.
 - [ ] **T2 Performance.** `listSurfaces` runs `git info` on every call; `SurfaceExplorer` runs a Git diff on every filter change. Measure and cache.
 - [ ] **T3 Path quoting.** `changedLines` does not handle quoted paths with spaces. Proof: a fixture with a space in a filename.
-- [ ] **T4 Doc drift.** `docs/04` Phase 2 "not in scope" still lists OpenAPI import, which now ships. Reconcile.
+- [x] **T4 Doc drift.** `docs/04` Phase 2 scope now matches the shipped detectors and the implementation status table.
 - [ ] **T5 Benchmark record.** No recorded run for the scan and diff budgets in `docs/02`. Record one.
 - [ ] **T6 Destructive Git safety.** When G1 lands, every destructive operation needs a confirmation gate and a dry-run.
 

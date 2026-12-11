@@ -432,7 +432,7 @@ Measurement method:
 | Build | `pnpm build` | tsup, Vite, Tauri |
 | Check | `pnpm check` | format check, lint, typecheck, boundary test, unit tests |
 | Test | `pnpm test` | Vitest, integration opt-in |
-| Package desktop | `pnpm --filter @reinss/desktop build` | Tauri binary; bundle disabled in the MVP |
+| Package desktop | `pnpm --filter @reinss/desktop build` | Tauri binary. macOS `.dmg` and `.app.zip` bundles ship from `apps/site/public/downloads`; Windows and Linux remain. |
 | Publish | `pnpm release` | npm packages, not the desktop app |
 
 Build rules:

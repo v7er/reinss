@@ -197,7 +197,7 @@ Accepted decisions are binding until a new decision record supersedes them. Reje
 
 **Context.** Summaries and drafted nodes are useful. They also break the local-only promise if added carelessly.
 
-**Decision.** No LLM code path before Phase 6. Phase 7 adds exactly one, `knowledge init --ai`, in `packages/node/src/knowledge-ai.ts`. It is disabled unless `llm.enabled` is true, a model is set, and the provider key is present: `DEEPSEEK_API_KEY`, `GEMINI_API_KEY` or `GOOGLE_API_KEY`, `XAI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, or the shared `REINS_LLM_API_KEY`. The key lives in the environment, never in config or the repository. Without `--write` it prints the prompt and makes no request. It writes only `status: proposed` nodes and never changes an accepted node, the index, the graph, the diff, or `check`.
+**Decision.** No LLM code path before Phase 7. Phase 7 adds exactly one, `knowledge init --ai`, in `packages/node/src/knowledge-ai.ts`. It is disabled unless `llm.enabled` is true, a model is set, and the provider key is present: `DEEPSEEK_API_KEY`, `GEMINI_API_KEY` or `GOOGLE_API_KEY`, `XAI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, or the shared `REINS_LLM_API_KEY`. The key lives in the environment, never in config or the repository. Without `--write` it prints the prompt and makes no request. It writes only `status: proposed` nodes and never changes an accepted node, the index, the graph, the diff, or `check`.
 
 **Consequences.** The product works fully offline. The optional layer cannot silently change structural answers. Users who want local models can point `llm.baseUrl` at a local OpenAI-compatible endpoint. A failed request returns `LLM_FAILED` and writes nothing.
 

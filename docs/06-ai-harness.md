@@ -554,7 +554,7 @@ The evaluation is not a leaderboard. It exists to catch a tool that makes agents
 
 ## 11. LLM policy
 
-Phase 1 through Phase 5 contain no LLM code path. Phase 6 adds optional enrichment behind one module.
+Phase 1 through Phase 6 contain no LLM code path. Phase 7 adds optional enrichment behind one module.
 
 Rules for when it exists:
 

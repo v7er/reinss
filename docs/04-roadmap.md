@@ -1,6 +1,6 @@
 # 04. Roadmap
 
-Six phases. Each phase ends with a demo that can fail, a gate that can be measured, and a written list of what was intentionally left out. Phase 1 is the one that must not be compressed: it fixes the module boundaries, error model, test harness, and code budget that every later phase inherits.
+Eight phases, 0 through 7. Each phase ends with a demo that can fail, a gate that can be measured, and a written list of what was intentionally left out. Phase 1 is the one that must not be compressed: it fixes the module boundaries, error model, test harness, and code budget that every later phase inherits.
 
 Estimates assume one developer working with a coding agent, part time. They are ranges, not commitments.
 
@@ -20,11 +20,11 @@ Estimates assume one developer working with a coding agent, part time. They are 
 | --- | --- |
 | 0 | Done. |
 | 1 | Done. |
-| 2 | Done for Express, Hono, Commander, Next.js App Router, React Router, FastAPI. |
+| 2 | Done for Express, Hono, Commander, Next.js App Router, React Router, FastAPI, and OpenAPI JSON. |
 | 3 | Done for TypeScript, TSX, JavaScript, JSX; Python degrades to line diff. |
 | 4 | Done, including OpenSpec import. |
 | 5 | Done: review workspace, embeddable components, MCP tools, harness pack. |
-| 6 | Partial: packaging, Windows/Linux, OpenAPI YAML import, Expo, LLM enrichment remain; the file watcher ships. |
+| 6 | Partial: Windows/Linux builds, macOS signing and notarization, OpenAPI YAML import, Expo, package export surfaces, and LLM summaries remain; the file watcher, macOS builds, MCP, harness packs, and skills ship. |
 | 7 | Implemented: knowledge tree, studio, lexical index, bootstrap, coverage, git-notes comments. Performance budgets are unrecorded. |
 
 ## 3. Overview
@@ -108,11 +108,11 @@ Detailed plan: [05. Phase 1 foundation](05-phase-1-foundation.md).
 - C1 component discovery and grouping, plus the Git change overlay on surfaces.
 - Migration of the graph renderer to handle 1,500 nodes with aggregation.
 
-**Not in scope.** FastAPI, Expo, OpenAPI import, package export surfaces, large-graph Sigma mode.
+**Not in scope in the first cut.** Expo, package export surfaces, large-graph Sigma mode. FastAPI and OpenAPI JSON shipped later in the phase.
 
 **Exit gate.**
 
-- [ ] Fixtures for all five detectors produce golden surface JSON with no false handler links.
+- [ ] Fixtures for all seven detectors produce golden surface JSON with no false handler links.
 - [ ] Every surface in the fixtures either has a real Trail node ID or a recorded reason.
 - [ ] `reins flow "GET /api/users"` returns handler to depth 3 with file:line.
 - [ ] Scanning 5,000 files completes in 3 s or less on the benchmark machine.
@@ -121,7 +121,7 @@ Detailed plan: [05. Phase 1 foundation](05-phase-1-foundation.md).
 - [ ] The desktop can navigate from a route to its handler to callers without leaving the app.
 - [ ] No surface detector imports `fs` or reads files directly.
 
-**Cut line.** If detector work expands, ship Express, Next.js, and Commander. Hono and React Router move to Phase 6. Do not ship a detector without a fixture.
+**Cut line.** If detector work expands, ship Express, Next.js, and Commander first. Do not ship a detector without a fixture.
 
 ## 7. Phase 3: Semantic diff
 
