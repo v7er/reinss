@@ -5,12 +5,12 @@ description: Reins desktop builds and CLI install options.
 
 ## Desktop
 
-Version 0.1.0.
+Version 0.1.2.
 
 | Platform | Build | Download |
 | --- | --- | --- |
-| macOS, Apple silicon | arm64 `.dmg` | [Reins_0.1.0_aarch64.dmg](/downloads/Reins_0.1.0_aarch64.dmg) |
-| macOS, Intel | x64 `.dmg` | [Reins_0.1.0_x64.dmg](/downloads/Reins_0.1.0_x64.dmg) |
+| macOS, Apple silicon | arm64 `.dmg` | [Reins_0.1.2_aarch64.dmg](/downloads/Reins_0.1.2_aarch64.dmg) |
+| macOS, Intel | x64 `.dmg` | [Reins_0.1.2_x64.dmg](/downloads/Reins_0.1.2_x64.dmg) |
 
 Windows and Linux builds are not published yet.
 
@@ -32,7 +32,7 @@ npx @reinss/cli --version
 
 The CLI is the same engine. Use it in a terminal, CI, or as an MCP server.
 
-Zip fallbacks: [arm64](/downloads/Reins_0.1.0_aarch64.app.zip), [x64](/downloads/Reins_0.1.0_x64.app.zip).
+Zip fallbacks: [arm64](/downloads/Reins_0.1.2_aarch64.app.zip), [x64](/downloads/Reins_0.1.2_x64.app.zip).
 
 ## Checksums
 

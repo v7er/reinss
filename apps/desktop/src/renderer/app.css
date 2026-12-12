@@ -15,7 +15,7 @@ body {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  background: var(--reins-shell);
+  background: transparent;
 }
 
 .app-main {

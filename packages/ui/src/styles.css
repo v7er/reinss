@@ -18,7 +18,11 @@
   --reins-add-mark: #237032;
   --reins-del-bg: #fee3db;
   --reins-del-mark: #b02a2a;
-  /* The family standard is flat: no gradient, no grain, no glow behind content. */
+  --reins-bg-glow-primary: #0a84ff1f;
+  --reins-bg-glow-secondary: #785cff1a;
+  --reins-bg-glow-floor: #0a84ff14;
+  --reins-bg-sheen: #ffffff00;
+  /* The aurora field is the only gradient in the system. */
   --reins-glow: none;
   --reins-grain: none;
 
@@ -59,6 +63,10 @@
   --reins-add-mark: #51cf66;
   --reins-del-bg: #4b2a28;
   --reins-del-mark: #ff8787;
+  --reins-bg-glow-primary: #0a84ff52;
+  --reins-bg-glow-secondary: #785cff3d;
+  --reins-bg-glow-floor: #0a84ff26;
+  --reins-bg-sheen: #ffffff09;
 
   --mantine-color-body: #0b0b0c;
   --mantine-color-text: #f4f4f5;
@@ -86,7 +94,14 @@
 
 .reins-root {
   min-height: 100%;
-  background: var(--reins-paper);
+  background-color: var(--reins-paper);
+  background-image:
+    radial-gradient(80rem 50rem at 8% -14%, var(--reins-bg-glow-primary), transparent 62%),
+    radial-gradient(66rem 42rem at 96% -8%, var(--reins-bg-glow-secondary), transparent 60%),
+    radial-gradient(90rem 54rem at 50% 120%, var(--reins-bg-glow-floor), transparent 66%),
+    linear-gradient(180deg, var(--reins-bg-sheen) 0, transparent 30rem);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
   color: var(--mantine-color-text);
   font-family: var(--mantine-font-family);
   font-size: 14px;

@@ -21,6 +21,10 @@ colors:
   muted-dark: "#A1A1AA"
   danger: "#DC2626"
   danger-soft: "#F87171"
+  bg-glow-primary: "#0A84FF52"
+  bg-glow-secondary: "#785CFF3D"
+  bg-glow-floor: "#0A84FF26"
+  bg-sheen: "#FFFFFF09"
 typography:
   display:
     fontFamily: "Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif"
@@ -113,11 +117,11 @@ components:
 
 Reins belongs to the 20plus family, so it uses the family system unchanged: one heavy lowercase word on a pure ground with one small blue glyph at the top right. Paper or carbon, one signal blue, hairline structure, a lot of air. The product is dense by nature (a repository workspace), so density is the only local variation: the shell stays calm and flat while the working surfaces carry the data.
 
-The system is monochrome first. Light theme is paper white with ink black; dark theme is carbon black with paper white. Nothing is tinted, textured, gradient-filled, or glassy. Blue is a glyph and a state color, not a wash. If a screen starts to look like a dashboard, remove color until the blue is the only saturated thing left.
+The system is monochrome first. Light theme is paper white with ink black; dark theme is carbon black with paper white. One fixed aurora field sits behind the page: two blue-violet radial glows and a faint top sheen. Everything above it stays flat. Blue is a glyph and a state color inside components, not a wash. If a screen starts to look like a dashboard, remove color until the blue is the only saturated thing left.
 
 **Key characteristics:**
 
-- Pure white or near-black canvas. No gradients, glows, grain, mesh, glass, or blur.
+- Pure white or near-black canvas with one fixed blue-violet aurora field. No component gradients, grain, glass, or blur.
 - One accent hue on roughly 10% of any screen or less.
 - Heavy lowercase wordmark, headings with negative tracking, 400/600 for interface text.
 - 1px hairlines for in-flow structure; shadows only on floating layers.
@@ -157,7 +161,41 @@ Semantic diff colors stay functional and stay off the accent: added `#237032` on
 
 **The One Blue Rule.** One accent hue. Reins does not add a second accent, including for status, charts, or decorative canvases.
 
-**The Paper or Carbon Rule.** The page background is `#FFFFFF` or `#0B0B0C`. The dense workspace may sit on Paper Mist behind Paper cards. Never a gradient, mesh, or image behind content; tints are for small surfaces only.
+**The Paper or Carbon Rule.** The page base is `#FFFFFF` or `#0B0B0C`, with the aurora field layered on top. The dense workspace may sit on Paper Mist behind Paper cards. Content surfaces stay opaque; tints are for small surfaces only.
+
+## Background field
+
+The page carries one fixed aurora layer. It is blue and violet, very low alpha, and it never moves or reacts. Content sits on opaque paper or carbon above it. The layer is the only gradient allowed in the system.
+
+```css
+body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(80rem 50rem at 8% -14%, var(--bg-glow-primary), transparent 62%),
+    radial-gradient(66rem 42rem at 96% -8%, var(--bg-glow-secondary), transparent 60%),
+    radial-gradient(90rem 54rem at 50% 120%, var(--bg-glow-floor), transparent 66%),
+    linear-gradient(180deg, var(--bg-sheen) 0, transparent 30rem);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+```
+
+### Tokens
+
+| Token | Light | Dark |
+| --- | --- | --- |
+| `--bg-glow-primary` | `#0A84FF1F` | `#0A84FF52` |
+| `--bg-glow-secondary` | `#785CFF1A` | `#785CFF3D` |
+| `--bg-glow-floor` | `#0A84FF14` | `#0A84FF26` |
+| `--bg-sheen` | transparent | `#FFFFFF09` |
+
+The `@reinss/ui` package exposes the same values with the `--reins-` prefix (`--reins-bg-glow-primary`).
+
+### Named rules
+
+**The One Field Rule.** One aurora layer per page, anchored to the viewport. Do not add a second glow, animate it, or place it inside a card.
+
+**The Opaque Surface Rule.** Panels, menus, rows, and long-form docs stay on Paper, Carbon, Graphite, or Paper Mist. A marketing hero may sit directly on the field; dense content may not.
 
 ## Typography
 
@@ -255,7 +293,7 @@ The old gradient `R` mark is retired. It must not ship in the app, the site, the
 
 ### Do
 
-- Keep the page background pure `#FFFFFF` or `#0B0B0C`, and the accent under roughly 10% of the screen.
+- Keep the page base pure `#FFFFFF` or `#0B0B0C` under one fixed aurora field, and the accent under roughly 10% of the screen.
 - Set display type at weight 800 with `-0.045em` tracking, and use 400/600 for everything else.
 - Separate in-flow surfaces with 1px hairlines and 10/14/20px radii.
 - Use Signal Blue Deep for body-size links on white, and Signal Blue Soft on carbon.
@@ -266,7 +304,7 @@ The old gradient `R` mark is retired. It must not ship in the app, the site, the
 
 ### Do not
 
-- Put gradients, glows, glassmorphism, grain, mesh backgrounds, or drop shadows behind content.
+- Put gradients on components, text, buttons, or cards, or stack extra glows, glass, grain, or mesh behind content. The aurora field is the only gradient in the system.
 - Fill large areas with Signal Blue or introduce a second accent hue.
 - Round buttons into pills or mix more than two radii in one component.
 - Uppercase body copy, stretch type, or apply 800 weight to text smaller than 24px.

@@ -10,6 +10,15 @@
   --accent-deep: #1f5ae0;
   --accent-soft: #eef3ff;
   --code-bg: #0b0b0c;
+  --bg-glow-primary: #0a84ff1f;
+  --bg-glow-secondary: #785cff1a;
+  --bg-glow-floor: #0a84ff14;
+  --bg-sheen: #ffffff00;
+  --aurora:
+    radial-gradient(80rem 50rem at 8% -14%, var(--bg-glow-primary), transparent 62%),
+    radial-gradient(66rem 42rem at 96% -8%, var(--bg-glow-secondary), transparent 60%),
+    radial-gradient(90rem 54rem at 50% 120%, var(--bg-glow-floor), transparent 66%),
+    linear-gradient(180deg, var(--bg-sheen) 0, transparent 30rem);
   --radius: 14px;
   --max: 1200px;
   --font: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -30,6 +39,10 @@
     --accent-deep: #7aa2ff;
     --accent-soft: #16203a;
     --code-bg: #151517;
+    --bg-glow-primary: #0a84ff52;
+    --bg-glow-secondary: #785cff3d;
+    --bg-glow-floor: #0a84ff26;
+    --bg-sheen: #ffffff09;
     color-scheme: dark;
   }
 }
@@ -44,7 +57,10 @@ html {
 
 body.landing {
   margin: 0;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image: var(--aurora);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
   color: var(--text);
   font-family: var(--font);
   font-size: 16px;
@@ -82,7 +98,10 @@ body.landing {
   inset: 0 0 auto;
   z-index: 50;
   height: 64px;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image: var(--aurora);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
   border-bottom: 1px solid var(--hairline);
 }
 

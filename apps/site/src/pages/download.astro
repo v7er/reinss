@@ -1,7 +1,7 @@
 ---
 import "../styles/landing.css";
 
-const version = "0.1.0";
+const version = "0.1.2";
 const repo = "https://github.com/v7er/reinss";
 const downloads = [
   {
@@ -93,8 +93,8 @@ const downloads = [
           <p class="fine" style="margin-top:28px">
             Open the <code>.dmg</code>, drag <code>Reins.app</code> to Applications, then right-click
             and choose Open the first time. Zip fallbacks:
-            <a href="/downloads/Reins_0.1.0_aarch64.app.zip">arm64</a>,
-            <a href="/downloads/Reins_0.1.0_x64.app.zip">x64</a>. Also on
+            <a href={`/downloads/Reins_${version}_aarch64.app.zip`}>arm64</a>,
+            <a href={`/downloads/Reins_${version}_x64.app.zip`}>x64</a>. Also on
             <a href={`${repo}/releases`} style="color:var(--accent)">GitHub Releases</a>.
           </p>
         </div>

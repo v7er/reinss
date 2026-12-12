@@ -20,6 +20,22 @@
   --sl-color-hairline-light: #f4f4f5;
   --sl-color-hairline-shade: #d4d4d8;
   --sl-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
+  --bg-glow-primary: #0a84ff1f;
+  --bg-glow-secondary: #785cff1a;
+  --bg-glow-floor: #0a84ff14;
+  --bg-sheen: #ffffff00;
+  --aurora:
+    radial-gradient(80rem 50rem at 8% -14%, var(--bg-glow-primary), transparent 62%),
+    radial-gradient(66rem 42rem at 96% -8%, var(--bg-glow-secondary), transparent 60%),
+    radial-gradient(90rem 54rem at 50% 120%, var(--bg-glow-floor), transparent 66%),
+    linear-gradient(180deg, var(--bg-sheen) 0, transparent 30rem);
+}
+
+body {
+  background-color: var(--sl-color-bg);
+  background-image: var(--aurora);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
 }
 
 :root[data-theme="dark"] {
@@ -41,9 +57,17 @@
   --sl-color-hairline: #2a2a2e;
   --sl-color-hairline-light: #1c1c1f;
   --sl-color-hairline-shade: #3f3f46;
+  --bg-glow-primary: #0a84ff52;
+  --bg-glow-secondary: #785cff3d;
+  --bg-glow-floor: #0a84ff26;
+  --bg-sheen: #ffffff09;
 }
 
 header.header {
+  background-color: var(--sl-color-bg-nav);
+  background-image: var(--aurora);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
   border-bottom: 1px solid var(--sl-color-hairline);
 }
 

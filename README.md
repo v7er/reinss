@@ -123,7 +123,7 @@ The implementation follows the same boundaries the spec set: one Trail adapter, 
 
 ![Reins semantic diff](docs/assets/ui-diff.png)
 
-Mantine theme on the 20plus system: paper white or carbon black, one signal blue, flat surfaces with hairline borders (see [DESIGN.md](DESIGN.md)). The homepage is recent tools, open git-appraise reviews that need you, and `Cmd+K`. No top bar. `Cmd+K` opens the Spotlight palette. The workspace has three tools: Git (changes, review, history tree, reviews, branches, tags, worktrees), Surfaces (entry points by component, flow, call graph), and Knowledge (studio, check).
+Mantine theme on the 20plus system: paper white or carbon black, one fixed blue-violet aurora field, one signal blue, flat surfaces with hairline borders (see [DESIGN.md](DESIGN.md)). The homepage is recent tools, open git-appraise reviews that need you, and `Cmd+K`. No top bar. `Cmd+K` opens the Spotlight palette. The workspace has three tools: Git (changes, review, history tree, reviews, branches, tags, worktrees), Surfaces (entry points by component, flow, call graph), and Knowledge (studio, check).
 
 ## Product principles
 
@@ -154,7 +154,7 @@ pnpm test                # 149 unit and integration tests
 pnpm typecheck
 pnpm dev:site            # landing + docs dev server, localhost:4321
 pnpm build:site          # landing + docs (apps/site, Node >= 22.23.4)
-pnpm deploy:site         # Cloudflare, after wrangler login
+pnpm deploy:site         # builds and deploys to Cloudflare (scripts/deploy-cloudflare.sh)
 ```
 
 Desktop builds, the landing page, and the docs site are in [apps/site](apps/site). Its README covers the download bundles and deploy steps.

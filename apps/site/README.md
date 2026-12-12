@@ -29,9 +29,11 @@ the repository still builds on Node 22.
 ## Deploy
 
 ```bash
-wrangler login
-pnpm --filter @reinss/site exec wrangler deploy
+./scripts/deploy-cloudflare.sh
 ```
+
+The script builds `dist` and deploys worker `reinss`. It uses `CLOUDFLARE_API_TOKEN` when set,
+otherwise the local wrangler session. If auth has expired: `wrangler login`, then rerun.
 
 The Worker is `reinss` in the Cloudflare account that `wrangler whoami` reports. Static assets
 come from `dist`; there is no server code.

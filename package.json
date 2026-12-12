@@ -27,7 +27,7 @@
     "release:dry": "node scripts/release.mjs publish --dry-run",
     "dev:site": "pnpm --filter @reinss/site dev",
     "build:site": "pnpm --filter @reinss/site build",
-    "deploy:site": "pnpm --filter @reinss/site deploy"
+    "deploy:site": "bash scripts/deploy-cloudflare.sh"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.8",

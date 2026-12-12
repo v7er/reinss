@@ -34,11 +34,29 @@ pnpm test
 pnpm typecheck
 pnpm build:site
 pnpm deploy:site
+./scripts/deploy-cloudflare.sh
 ```
 
 CLI runs from `apps/cli/dist/main.js` after `pnpm build`. Use `pnpm reinss <command>` or `npx --yes --package ./apps/cli reinss <command>` locally. After publishing, use `npx @reinss/cli <command>`. The desktop app is `pnpm dev`. If `pnpm` is unavailable, use `npx pnpm@10` with a local store; do not change the lockfile format.
 
 Do not claim a command ran unless it did. Report the exact command and the result.
+
+## Cloudflare deploy
+
+The site is live at `https://reins.20plus.app`, served by worker `reinss` from `apps/site/dist`.
+
+When the user says "deploy to cloudflare", "deploy the site", or similar, run:
+
+```bash
+./scripts/deploy-cloudflare.sh
+```
+
+Report the script output and the deployed URL. Do not inspect `wrangler.jsonc`, check DNS, rebuild manually, or ask which command to use before running it.
+
+- The script builds the site, then runs `wrangler deploy`.
+- Auth order: `CLOUDFLARE_API_TOKEN`, the local session in `.tmp/home`, then the normal wrangler config.
+- If it fails on auth, run `wrangler login` once or export `CLOUDFLARE_API_TOKEN`, then rerun the script.
+- The script deploys the site and downloads only. It does not build or publish the desktop app.
 
 ## Invariants
 
